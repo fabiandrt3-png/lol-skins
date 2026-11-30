@@ -1,16 +1,33 @@
 {
-  "generatedAt": "2026-11-23T14:45:00.944Z",
+  "generatedAt": "2026-11-30T15:34:19.634Z",
   "source": "data/image-overrides.json#catalog",
   "summary": {
     "total": 2691,
-    "fullyVerified": 2684,
-    "unresolved": 7,
+    "fullyVerified": 2683,
+    "unresolved": 8,
     "pc": 1685,
     "wildRift": 1006,
     "belowCardTarget": 463,
     "belowFullscreenTarget": 419
   },
   "unresolved": [
+    {
+      "champion": "Aatrox",
+      "skin": "Primordian Aatrox (Ruby Chroma)",
+      "type": "PC",
+      "card": {
+        "ok": false,
+        "attempted": [
+          "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg"
+        ]
+      },
+      "fullscreen": {
+        "ok": false,
+        "attempted": [
+          "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg"
+        ]
+      }
+    },
     {
       "champion": "Jayce",
       "skin": "Love Confession Jayce",
@@ -367,7 +384,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_OriginalSkin_WR.jpg?e3716",
         "width": 1024,
         "height": 568,
-        "bytes": 65274,
+        "bytes": 73219,
         "contentType": "image/jpeg"
       }
     },
@@ -607,7 +624,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Braum_OriginalSkin_WR.jpg?71cbd",
         "width": 1024,
         "height": 568,
-        "bytes": 66015,
+        "bytes": 73939,
         "contentType": "image/jpeg"
       }
     },
@@ -799,7 +816,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Darius_OriginalSkin_WR.jpg?04aaa",
         "width": 1024,
         "height": 568,
-        "bytes": 62771,
+        "bytes": 64792,
         "contentType": "image/jpeg"
       }
     },
@@ -943,7 +960,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Dr._Mundo_OriginalSkin_WR.jpg?a1409",
         "width": 1024,
         "height": 568,
-        "bytes": 100389,
+        "bytes": 102841,
         "contentType": "image/jpeg"
       }
     },
@@ -1843,7 +1860,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Jax_OriginalSkin_WR.jpg?7ac2a",
         "width": 1024,
         "height": 568,
-        "bytes": 47931,
+        "bytes": 54266,
         "contentType": "image/jpeg"
       }
     },
@@ -2167,7 +2184,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Karma_OriginalSkin_WR.jpg?221d3",
         "width": 1024,
         "height": 568,
-        "bytes": 118835,
+        "bytes": 122759,
         "contentType": "image/jpeg"
       }
     },
@@ -2203,7 +2220,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kassadin_OriginalSkin_WR.jpg?7b0ba",
         "width": 1024,
         "height": 568,
-        "bytes": 87533,
+        "bytes": 89656,
         "contentType": "image/jpeg"
       }
     },
@@ -2383,7 +2400,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kennen_OriginalSkin_WR.jpg?53339",
         "width": 1024,
         "height": 568,
-        "bytes": 117409,
+        "bytes": 121306,
         "contentType": "image/jpeg"
       }
     },
@@ -2455,7 +2472,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kha%27Zix_OriginalSkin_WR.jpg?b62d9",
         "width": 1024,
         "height": 568,
-        "bytes": 49360,
+        "bytes": 56381,
         "contentType": "image/jpeg"
       }
     },
@@ -2671,7 +2688,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lillia_OriginalSkin_WR.jpg?06b1c",
         "width": 1024,
         "height": 568,
-        "bytes": 138859,
+        "bytes": 142497,
         "contentType": "image/jpeg"
       }
     },
@@ -2695,7 +2712,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lucian_OriginalSkin_WR.jpg?a7c75",
         "width": 1024,
         "height": 568,
-        "bytes": 50701,
+        "bytes": 52984,
         "contentType": "image/jpeg"
       }
     },
@@ -3667,7 +3684,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rakan_OriginalSkin_WR.jpg?b92e7",
         "width": 1024,
         "height": 568,
-        "bytes": 72821,
+        "bytes": 75061,
         "contentType": "image/jpeg"
       }
     },
@@ -4579,7 +4596,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tristana_OriginalSkin_WR.jpg?264e9",
         "width": 1024,
         "height": 568,
-        "bytes": 50997,
+        "bytes": 57780,
         "contentType": "image/jpeg"
       }
     },
@@ -4663,7 +4680,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tryndamere_OriginalSkin_WR.jpg?5e810",
         "width": 1024,
         "height": 568,
-        "bytes": 79294,
+        "bytes": 89559,
         "contentType": "image/jpeg"
       }
     },
@@ -5299,7 +5316,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_OriginalSkin_WR.jpg?8697c",
         "width": 1024,
         "height": 568,
-        "bytes": 75698,
+        "bytes": 83804,
         "contentType": "image/jpeg"
       }
     },
@@ -5635,7 +5652,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ziggs_OriginalSkin_WR.jpg?cb421",
         "width": 1024,
         "height": 568,
-        "bytes": 50781,
+        "bytes": 57555,
         "contentType": "image/jpeg"
       }
     },
@@ -5961,7 +5978,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_OriginalSkin_WR.jpg?e3716",
         "width": 1024,
         "height": 568,
-        "bytes": 65274,
+        "bytes": 73219,
         "contentType": "image/jpeg"
       }
     },
@@ -6201,7 +6218,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Braum_OriginalSkin_WR.jpg?71cbd",
         "width": 1024,
         "height": 568,
-        "bytes": 66015,
+        "bytes": 73939,
         "contentType": "image/jpeg"
       }
     },
@@ -6381,7 +6398,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Darius_OriginalSkin_WR.jpg?04aaa",
         "width": 1024,
         "height": 568,
-        "bytes": 62771,
+        "bytes": 64792,
         "contentType": "image/jpeg"
       }
     },
@@ -6525,7 +6542,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Dr._Mundo_OriginalSkin_WR.jpg?a1409",
         "width": 1024,
         "height": 568,
-        "bytes": 100389,
+        "bytes": 102841,
         "contentType": "image/jpeg"
       }
     },
@@ -7317,7 +7334,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Jax_OriginalSkin_WR.jpg?7ac2a",
         "width": 1024,
         "height": 568,
-        "bytes": 47931,
+        "bytes": 54266,
         "contentType": "image/jpeg"
       }
     },
@@ -7533,7 +7550,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Karma_OriginalSkin_WR.jpg?221d3",
         "width": 1024,
         "height": 568,
-        "bytes": 118835,
+        "bytes": 122759,
         "contentType": "image/jpeg"
       }
     },
@@ -7581,7 +7598,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kassadin_OriginalSkin_WR.jpg?7b0ba",
         "width": 1024,
         "height": 568,
-        "bytes": 87533,
+        "bytes": 89656,
         "contentType": "image/jpeg"
       }
     },
@@ -7809,7 +7826,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kennen_OriginalSkin_WR.jpg?53339",
         "width": 1024,
         "height": 568,
-        "bytes": 117409,
+        "bytes": 121306,
         "contentType": "image/jpeg"
       }
     },
@@ -7857,7 +7874,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kha%27Zix_OriginalSkin_WR.jpg?b62d9",
         "width": 1024,
         "height": 568,
-        "bytes": 49360,
+        "bytes": 56381,
         "contentType": "image/jpeg"
       }
     },
@@ -8037,7 +8054,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lillia_OriginalSkin_WR.jpg?06b1c",
         "width": 1024,
         "height": 568,
-        "bytes": 138859,
+        "bytes": 142497,
         "contentType": "image/jpeg"
       }
     },
@@ -8061,7 +8078,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lucian_OriginalSkin_WR.jpg?a7c75",
         "width": 1024,
         "height": 568,
-        "bytes": 50701,
+        "bytes": 52984,
         "contentType": "image/jpeg"
       }
     },
@@ -8961,7 +8978,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rakan_OriginalSkin_WR.jpg?b92e7",
         "width": 1024,
         "height": 568,
-        "bytes": 72821,
+        "bytes": 75061,
         "contentType": "image/jpeg"
       }
     },
@@ -9741,7 +9758,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tristana_OriginalSkin_WR.jpg?264e9",
         "width": 1024,
         "height": 568,
-        "bytes": 50997,
+        "bytes": 57780,
         "contentType": "image/jpeg"
       }
     },
@@ -9813,7 +9830,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tryndamere_OriginalSkin_WR.jpg?5e810",
         "width": 1024,
         "height": 568,
-        "bytes": 79294,
+        "bytes": 89559,
         "contentType": "image/jpeg"
       }
     },
@@ -10353,7 +10370,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_OriginalSkin_WR.jpg?8697c",
         "width": 1024,
         "height": 568,
-        "bytes": 75698,
+        "bytes": 83804,
         "contentType": "image/jpeg"
       }
     },
@@ -10689,7 +10706,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ziggs_OriginalSkin_WR.jpg?cb421",
         "width": 1024,
         "height": 568,
-        "bytes": 50781,
+        "bytes": 57555,
         "contentType": "image/jpeg"
       }
     },
@@ -10763,20 +10780,16 @@
       "releaseDate": "2026-07-24",
       "sourceKind": "post-cutoff",
       "card": {
-        "ok": true,
-        "url": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg",
-        "width": 2110,
-        "height": 1289,
-        "bytes": 345571,
-        "contentType": "image/jpeg"
+        "ok": false,
+        "attempted": [
+          "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg"
+        ]
       },
       "fullscreen": {
-        "ok": true,
-        "url": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg",
-        "width": 2110,
-        "height": 1289,
-        "bytes": 345571,
-        "contentType": "image/jpeg"
+        "ok": false,
+        "attempted": [
+          "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-04d46cbd-375b-406b-9038-c5c3455f2a9e.jpg"
+        ]
       }
     },
     {
@@ -10919,7 +10932,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Aatrox_PrestigeBloodMoonSkin_HD.jpg?c085f",
         "width": 5000,
         "height": 2757,
-        "bytes": 4034257,
+        "bytes": 4835037,
         "contentType": "image/jpeg"
       }
     },
@@ -10959,7 +10972,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ahri_PrestigeKDASkin_old.jpg?561bd",
         "width": 1215,
         "height": 717,
-        "bytes": 155111,
+        "bytes": 147468,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -11135,7 +11148,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ahri_PopstarSkin_WR_old_HD.jpg?532d8",
         "width": 4172,
         "height": 2481,
-        "bytes": 1940940,
+        "bytes": 1968688,
         "contentType": "image/jpeg"
       }
     },
@@ -11591,7 +11604,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Akali_PrestigeKDASkin_HD.jpg?136d6",
         "width": 6921,
         "height": 4052,
-        "bytes": 9581212,
+        "bytes": 11039322,
         "contentType": "image/jpeg"
       }
     },
@@ -11703,7 +11716,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Akshan_HighNoonSkin_HD.jpg?4b3f9",
         "width": 8000,
         "height": 4504,
-        "bytes": 16162362,
+        "bytes": 16714822,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -12159,7 +12172,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_PandemoniumSkin_HD.jpg?86763",
         "width": 7976,
         "height": 4481,
-        "bytes": 19159175,
+        "bytes": 19998286,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -12191,7 +12204,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_Annie-VersarySkin_HD.jpg?a2d6e",
         "width": 5760,
         "height": 3240,
-        "bytes": 8965033,
+        "bytes": 10322026,
         "contentType": "image/jpeg"
       }
     },
@@ -12231,7 +12244,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_OriginalSkin_WR.jpg?e3716",
         "width": 1024,
         "height": 568,
-        "bytes": 65274,
+        "bytes": 73219,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -12239,7 +12252,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Annie_OriginalSkin_WR.jpg?e3716",
         "width": 1024,
         "height": 568,
-        "bytes": 65274,
+        "bytes": 73219,
         "contentType": "image/jpeg"
       }
     },
@@ -12759,7 +12772,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Aurora_BrokenCovenantSkin_HD.jpg?c68bc",
         "width": 7000,
         "height": 4131,
-        "bytes": 18404382,
+        "bytes": 19315240,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -12879,7 +12892,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/blitzcrank/skins/skin66/images/blitzcrank_splash_centered_66.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 131063,
+        "bytes": 128214,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -13071,7 +13084,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Brand_SinfulShoresSkin_HD.jpg?6467a",
         "width": 7000,
         "height": 4130,
-        "bytes": 10860252,
+        "bytes": 9348208,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -13263,7 +13276,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Braum_OriginalSkin_WR.jpg?71cbd",
         "width": 1024,
         "height": 568,
-        "bytes": 66015,
+        "bytes": 73939,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -13271,7 +13284,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Braum_OriginalSkin_WR.jpg?71cbd",
         "width": 1024,
         "height": 568,
-        "bytes": 66015,
+        "bytes": 73939,
         "contentType": "image/jpeg"
       }
     },
@@ -13719,7 +13732,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Cho%27Gath_OriginalSkin_WR.jpg?24695",
         "width": 2436,
         "height": 1124,
-        "bytes": 281314,
+        "bytes": 247409,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -13727,7 +13740,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Cho%27Gath_OriginalSkin_WR.jpg?24695",
         "width": 2436,
         "height": 1124,
-        "bytes": 281314,
+        "bytes": 247409,
         "contentType": "image/jpeg"
       }
     },
@@ -13863,7 +13876,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Darius_OriginalSkin_WR.jpg?04aaa",
         "width": 1024,
         "height": 568,
-        "bytes": 62771,
+        "bytes": 64792,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -13871,7 +13884,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Darius_OriginalSkin_WR.jpg?04aaa",
         "width": 1024,
         "height": 568,
-        "bytes": 62771,
+        "bytes": 64792,
         "contentType": "image/jpeg"
       }
     },
@@ -14055,7 +14068,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Diana_EclipseEternalAspectSkin_HD.jpg?02d42",
         "width": 7000,
         "height": 4130,
-        "bytes": 14732322,
+        "bytes": 16971602,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -14295,7 +14308,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Dr._Mundo_OriginalSkin_WR.jpg?a1409",
         "width": 1024,
         "height": 568,
-        "bytes": 100389,
+        "bytes": 102841,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -14303,7 +14316,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Dr._Mundo_OriginalSkin_WR.jpg?a1409",
         "width": 1024,
         "height": 568,
-        "bytes": 100389,
+        "bytes": 102841,
         "contentType": "image/jpeg"
       }
     },
@@ -15599,7 +15612,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Fizz_PrestigeFuzzSkin_HD.jpg?30784",
         "width": 4000,
         "height": 2361,
-        "bytes": 3158665,
+        "bytes": 3692575,
         "contentType": "image/jpeg"
       }
     },
@@ -19311,7 +19324,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Hwei_OriginalSkin_WR.jpg?317b4",
         "width": 2436,
         "height": 1124,
-        "bytes": 272964,
+        "bytes": 306272,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -19319,7 +19332,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Hwei_OriginalSkin_WR.jpg?317b4",
         "width": 2436,
         "height": 1124,
-        "bytes": 272964,
+        "bytes": 306272,
         "contentType": "image/jpeg"
       }
     },
@@ -19359,7 +19372,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Illaoi_PastaMakerSkin_HD.jpg?431fd",
         "width": 5500,
         "height": 3231,
-        "bytes": 12435842,
+        "bytes": 13048796,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -21639,7 +21652,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jax/skins/skin42/images/jax_splash_centered_42.skins_jax_skin42.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 136076,
+        "bytes": 131569,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -22095,7 +22108,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Jax_OriginalSkin_WR.jpg?7ac2a",
         "width": 1024,
         "height": 568,
-        "bytes": 47931,
+        "bytes": 54266,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -22103,7 +22116,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Jax_OriginalSkin_WR.jpg?7ac2a",
         "width": 1024,
         "height": 568,
-        "bytes": 47931,
+        "bytes": 54266,
         "contentType": "image/jpeg"
       }
     },
@@ -22287,7 +22300,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jayce/skins/skin38/images/jayce_splash_centered_38.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 139180,
+        "bytes": 134465,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -22864,7 +22877,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Jhin_BrokenCovenantSkin_HD.jpg?165de",
         "width": 7000,
         "height": 4131,
-        "bytes": 18404382,
+        "bytes": 19315240,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -23464,7 +23477,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jinx/skins/skin65/images/jinx_splash_centered_65.skins_jinx_skin65.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 125513,
+        "bytes": 121556,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -24376,7 +24389,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/K%27Sante_OriginalSkin_WR.jpg?a21ae",
         "width": 2436,
         "height": 1124,
-        "bytes": 344740,
+        "bytes": 363852,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -24384,7 +24397,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/K%27Sante_OriginalSkin_WR.jpg?a21ae",
         "width": 2436,
         "height": 1124,
-        "bytes": 344740,
+        "bytes": 363852,
         "contentType": "image/jpeg"
       }
     },
@@ -25840,7 +25853,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Karma_OriginalSkin_WR.jpg?221d3",
         "width": 1024,
         "height": 568,
-        "bytes": 118835,
+        "bytes": 122759,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -25848,7 +25861,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Karma_OriginalSkin_WR.jpg?221d3",
         "width": 1024,
         "height": 568,
-        "bytes": 118835,
+        "bytes": 122759,
         "contentType": "image/jpeg"
       }
     },
@@ -26512,7 +26525,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kassadin_OriginalSkin_WR.jpg?7b0ba",
         "width": 1024,
         "height": 568,
-        "bytes": 87533,
+        "bytes": 89656,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -26520,7 +26533,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kassadin_OriginalSkin_WR.jpg?7b0ba",
         "width": 1024,
         "height": 568,
-        "bytes": 87533,
+        "bytes": 89656,
         "contentType": "image/jpeg"
       }
     },
@@ -26656,7 +26669,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/katarina/skins/skin70/images/katarina_splash_centered_70.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 127592,
+        "bytes": 120322,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -28000,7 +28013,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kayle_LumigraphCrypticDepthSkin_WR_HD.jpg?d117b",
         "width": 7680,
         "height": 3547,
-        "bytes": 1525544,
+        "bytes": 1558133,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -28032,7 +28045,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kayn_OdysseySkin_HD.jpg?c827a",
         "width": 7500,
         "height": 4425,
-        "bytes": 7029786,
+        "bytes": 7741831,
         "contentType": "image/jpeg"
       }
     },
@@ -28624,7 +28637,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kennen_OriginalSkin_WR.jpg?53339",
         "width": 1024,
         "height": 568,
-        "bytes": 117409,
+        "bytes": 121306,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -28632,7 +28645,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kennen_OriginalSkin_WR.jpg?53339",
         "width": 1024,
         "height": 568,
-        "bytes": 117409,
+        "bytes": 121306,
         "contentType": "image/jpeg"
       }
     },
@@ -29008,7 +29021,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kha%27Zix_OriginalSkin_WR.jpg?b62d9",
         "width": 1024,
         "height": 568,
-        "bytes": 49360,
+        "bytes": 56381,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -29016,7 +29029,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kha%27Zix_OriginalSkin_WR.jpg?b62d9",
         "width": 1024,
         "height": 568,
-        "bytes": 49360,
+        "bytes": 56381,
         "contentType": "image/jpeg"
       }
     },
@@ -29992,7 +30005,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kog%27Maw_OriginalSkin_WR.jpg?46f1c",
         "width": 2436,
         "height": 1124,
-        "bytes": 210597,
+        "bytes": 242512,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -30000,7 +30013,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Kog%27Maw_OriginalSkin_WR.jpg?46f1c",
         "width": 2436,
         "height": 1124,
-        "bytes": 210597,
+        "bytes": 242512,
         "contentType": "image/jpeg"
       }
     },
@@ -30736,7 +30749,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lee_Sin_PrestigeNightbringerSkin_old.jpg?28d99",
         "width": 1215,
         "height": 717,
-        "bytes": 130981,
+        "bytes": 124244,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -31248,7 +31261,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lee_Sin_PrestigeNightbringerSkin_HD.jpg?8e811",
         "width": 6047,
         "height": 3397,
-        "bytes": 2251180,
+        "bytes": 2320890,
         "contentType": "image/jpeg"
       }
     },
@@ -31960,7 +31973,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/lillia/skins/skin46/images/lillia_splash_centered_46.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 138454,
+        "bytes": 131039,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -32128,7 +32141,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lillia_OriginalSkin_WR.jpg?06b1c",
         "width": 1024,
         "height": 568,
-        "bytes": 138859,
+        "bytes": 142497,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -32136,7 +32149,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lillia_OriginalSkin_WR.jpg?06b1c",
         "width": 1024,
         "height": 568,
-        "bytes": 138859,
+        "bytes": 142497,
         "contentType": "image/jpeg"
       }
     },
@@ -32680,7 +32693,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Locke_HighNoonSkin_HD.jpg?3e428",
         "width": 6000,
         "height": 3543,
-        "bytes": 8351843,
+        "bytes": 8083880,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -33112,7 +33125,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lucian_OriginalSkin_WR.jpg?a7c75",
         "width": 1024,
         "height": 568,
-        "bytes": 50701,
+        "bytes": 52984,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -33120,7 +33133,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Lucian_OriginalSkin_WR.jpg?a7c75",
         "width": 1024,
         "height": 568,
-        "bytes": 50701,
+        "bytes": 52984,
         "contentType": "image/jpeg"
       }
     },
@@ -33304,7 +33317,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/lulu/skins/skin56/images/lulu_splash_centered_56.skins_lulu_skin56.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 130152,
+        "bytes": 127082,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -36160,7 +36173,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Master_Yi_PROJECTCommandLineYiSkin_HD.jpg?59c6f",
         "width": 7000,
         "height": 4131,
-        "bytes": 14517516,
+        "bytes": 15055690,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -38273,7 +38286,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/mordekaiser/skins/skin55/images/mordekaiser_splash_centered_55.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 127157,
+        "bytes": 124395,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -38609,7 +38622,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Mordekaiser_OriginalSkin_WR.jpg?b51e9",
         "width": 2436,
         "height": 1124,
-        "bytes": 278371,
+        "bytes": 305384,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -38617,7 +38630,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Mordekaiser_OriginalSkin_WR.jpg?b51e9",
         "width": 2436,
         "height": 1124,
-        "bytes": 278371,
+        "bytes": 305384,
         "contentType": "image/jpeg"
       }
     },
@@ -39401,7 +39414,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Morgana_LumigraphCrypticDepthSkin_WR_HD.jpg?b9a34",
         "width": 10000,
         "height": 4619,
-        "bytes": 8957281,
+        "bytes": 8523490,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -39425,7 +39438,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/naafiri/skins/skin29/images/naafiri_splash_centered_29.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 137147,
+        "bytes": 129529,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -42553,7 +42566,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_WorkshopSkin_HD.jpg?a686d",
         "width": 7000,
         "height": 4130,
-        "bytes": 7526590,
+        "bytes": 7859940,
         "contentType": "image/jpeg"
       }
     },
@@ -42577,7 +42590,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_GrungySkin_HD.jpg?b364b",
         "width": 5000,
         "height": 2969,
-        "bytes": 7225089,
+        "bytes": 7623807,
         "contentType": "image/jpeg"
       }
     },
@@ -42601,7 +42614,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_NunuBotSkin_HD.jpg?3a148",
         "width": 5000,
         "height": 2950,
-        "bytes": 1434236,
+        "bytes": 1471705,
         "contentType": "image/jpeg"
       }
     },
@@ -42625,7 +42638,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_DemolisherSkin_HD.jpg?34a19",
         "width": 5000,
         "height": 2823,
-        "bytes": 1603698,
+        "bytes": 1614728,
         "contentType": "image/jpeg"
       }
     },
@@ -42649,7 +42662,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_TPASkin_HD.jpg?232a2",
         "width": 6313,
         "height": 3724,
-        "bytes": 8698436,
+        "bytes": 9673302,
         "contentType": "image/jpeg"
       }
     },
@@ -42673,7 +42686,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_ZombieSkin_HD.jpg?7fe10",
         "width": 4664,
         "height": 2862,
-        "bytes": 4220595,
+        "bytes": 4428881,
         "contentType": "image/jpeg"
       }
     },
@@ -42697,7 +42710,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_PapercraftSkin_HD.jpg?38277",
         "width": 4000,
         "height": 2261,
-        "bytes": 4418068,
+        "bytes": 4661535,
         "contentType": "image/jpeg"
       }
     },
@@ -42721,7 +42734,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_SpaceGrooveSkin_HD.jpg?06209",
         "width": 7000,
         "height": 3938,
-        "bytes": 13528428,
+        "bytes": 15610907,
         "contentType": "image/jpeg"
       }
     },
@@ -42745,7 +42758,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_Nunu%26BeelumpSkin_HD.jpg?e7e8d",
         "width": 5790,
         "height": 3210,
-        "bytes": 5044876,
+        "bytes": 5278276,
         "contentType": "image/jpeg"
       }
     },
@@ -42937,7 +42950,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Nunu_DreambuilderSkin_WR_HD.jpg?641f4",
         "width": 10000,
         "height": 4500,
-        "bytes": 2364627,
+        "bytes": 2716123,
         "contentType": "image/jpeg"
       }
     },
@@ -45050,7 +45063,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Poppy_BewitchingSkin_Unused_HD.jpg?a8ea5",
         "width": 6000,
         "height": 3375,
-        "bytes": 4240480,
+        "bytes": 4328701,
         "contentType": "image/jpeg"
       }
     },
@@ -46386,7 +46399,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rakan_OriginalSkin_WR.jpg?b92e7",
         "width": 1024,
         "height": 568,
-        "bytes": 72821,
+        "bytes": 75061,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -46394,7 +46407,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rakan_OriginalSkin_WR.jpg?b92e7",
         "width": 1024,
         "height": 568,
-        "bytes": 72821,
+        "bytes": 75061,
         "contentType": "image/jpeg"
       }
     },
@@ -47250,7 +47263,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rell_OriginalSkin_WR.jpg?f50a0",
         "width": 2436,
         "height": 1124,
-        "bytes": 281733,
+        "bytes": 245970,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -47258,7 +47271,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Rell_OriginalSkin_WR.jpg?f50a0",
         "width": 2436,
         "height": 1124,
-        "bytes": 281733,
+        "bytes": 245970,
         "contentType": "image/jpeg"
       }
     },
@@ -50491,7 +50504,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/senna/skins/skin72/images/senna_splash_centered_72.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 127178,
+        "bytes": 122660,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -50971,7 +50984,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/seraphine/skins/skin69/images/seraphine_splash_centered_69.skins_seraphine_skin69.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 145347,
+        "bytes": 142249,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -54771,7 +54784,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Skarner_CosmicStingSkin_HD.jpg?3b75b",
         "width": 5500,
         "height": 3092,
-        "bytes": 6363043,
+        "bytes": 6602552,
         "contentType": "image/jpeg"
       }
     },
@@ -55101,7 +55114,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Smolder_OriginalSkin_WR.jpg?dffdb",
         "width": 2436,
         "height": 1124,
-        "bytes": 273928,
+        "bytes": 301370,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -55109,7 +55122,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Smolder_OriginalSkin_WR.jpg?dffdb",
         "width": 2436,
         "height": 1124,
-        "bytes": 273928,
+        "bytes": 301370,
         "contentType": "image/jpeg"
       }
     },
@@ -55173,7 +55186,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/sona/skins/skin75/images/sona_splash_centered_75.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 139912,
+        "bytes": 136351,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -55869,7 +55882,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/soraka/skins/skin63/images/soraka_splash_centered_63.skins_soraka_skin63.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 128664,
+        "bytes": 125746,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -56517,7 +56530,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/swain/skins/skin42/images/swain_splash_centered_42.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 128380,
+        "bytes": 125142,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -56781,7 +56794,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Swain_OriginalSkin_WR.jpg?5a687",
         "width": 2436,
         "height": 1124,
-        "bytes": 298102,
+        "bytes": 304066,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -57693,7 +57706,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/tahmkench/skins/skin39/images/tahmkench_splash_centered_39.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 145309,
+        "bytes": 137293,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -58037,7 +58050,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Taliyah_CrystalisMotusSkin_old_HD.jpg?6cb83",
         "width": 4096,
         "height": 2305,
-        "bytes": 1384723,
+        "bytes": 1394879,
         "contentType": "image/jpeg"
       }
     },
@@ -59429,7 +59442,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Thresh_JanitorSkin_HD.jpg?2349a",
         "width": 7000,
         "height": 4179,
-        "bytes": 4467112,
+        "bytes": 4513383,
         "contentType": "image/jpeg"
       }
     },
@@ -60069,7 +60082,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Thresh_LumigraphCrypticDepthSkin_WR_HD.jpg?7b54e",
         "width": 7680,
         "height": 3547,
-        "bytes": 16222620,
+        "bytes": 17211112,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -60573,7 +60586,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tristana_OriginalSkin_WR.jpg?264e9",
         "width": 1024,
         "height": 568,
-        "bytes": 50997,
+        "bytes": 57780,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -60581,7 +60594,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tristana_OriginalSkin_WR.jpg?264e9",
         "width": 1024,
         "height": 568,
-        "bytes": 50997,
+        "bytes": 57780,
         "contentType": "image/jpeg"
       }
     },
@@ -61365,7 +61378,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tryndamere_OriginalSkin_WR.jpg?5e810",
         "width": 1024,
         "height": 568,
-        "bytes": 79294,
+        "bytes": 89559,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -61373,7 +61386,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Tryndamere_OriginalSkin_WR.jpg?5e810",
         "width": 1024,
         "height": 568,
-        "bytes": 79294,
+        "bytes": 89559,
         "contentType": "image/jpeg"
       }
     },
@@ -64822,7 +64835,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/veigar/skins/skin67/images/veigar_splash_centered_67.skins_veigar_skin67.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 129809,
+        "bytes": 125685,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -65422,7 +65435,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Vel%27Koz_SpaghettiallaVel%27KozSkin_HD.jpg?ccb15",
         "width": 6666,
         "height": 3750,
-        "bytes": 3169404,
+        "bytes": 3351793,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -65614,7 +65627,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Vel%27Koz_OriginalSkin_WR.jpg?2e50a",
         "width": 2436,
         "height": 1124,
-        "bytes": 336662,
+        "bytes": 312266,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -65622,7 +65635,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Vel%27Koz_OriginalSkin_WR.jpg?2e50a",
         "width": 2436,
         "height": 1124,
-        "bytes": 336662,
+        "bytes": 312266,
         "contentType": "image/jpeg"
       }
     },
@@ -68062,7 +68075,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/warwick/skins/skin58/images/warwick_splash_centered_58.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 138201,
+        "bytes": 130766,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -69814,7 +69827,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_T1Skin_HD.jpg?ab36f",
         "width": 8191,
         "height": 4637,
-        "bytes": 4543315,
+        "bytes": 4621810,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -70126,7 +70139,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_OriginalSkin_WR.jpg?8697c",
         "width": 1024,
         "height": 568,
-        "bytes": 75698,
+        "bytes": 83804,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -70134,7 +70147,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Xin_Zhao_OriginalSkin_WR.jpg?8697c",
         "width": 1024,
         "height": 568,
-        "bytes": 75698,
+        "bytes": 83804,
         "contentType": "image/jpeg"
       }
     },
@@ -70366,7 +70379,7 @@
         "url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/yasuo/skins/skin88/images/yasuo_splash_centered_88.jpg",
         "width": 1280,
         "height": 720,
-        "bytes": 124582,
+        "bytes": 120160,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -71046,7 +71059,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Yasuo_CalligraphiaSkin_WR_old_HD.jpg?02693",
         "width": 10000,
         "height": 4649,
-        "bytes": 2573262,
+        "bytes": 3105316,
         "contentType": "image/jpeg"
       }
     },
@@ -71070,7 +71083,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Yasuo_PrestigeSelectCalligraphiaSkin_WR_old_HD.jpg?f1eb7",
         "width": 7680,
         "height": 3548,
-        "bytes": 2641699,
+        "bytes": 2704402,
         "contentType": "image/jpeg"
       }
     },
@@ -72598,7 +72611,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Zac_SpaceGrooveSkin_HD.jpg?87fa1",
         "width": 6000,
         "height": 3540,
-        "bytes": 8962940,
+        "bytes": 9376015,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -74014,7 +74027,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ziggs_OriginalSkin_WR.jpg?cb421",
         "width": 1024,
         "height": 568,
-        "bytes": 50781,
+        "bytes": 57555,
         "contentType": "image/jpeg"
       },
       "fullscreen": {
@@ -74022,7 +74035,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Ziggs_OriginalSkin_WR.jpg?cb421",
         "width": 1024,
         "height": 568,
-        "bytes": 50781,
+        "bytes": 57555,
         "contentType": "image/jpeg"
       }
     },
@@ -74814,7 +74827,7 @@
         "url": "https://wiki.leagueoflegends.com/en-us/images/Zoe_MythmakerSkin_WR_old_HD.jpg?713c7",
         "width": 7216,
         "height": 3326,
-        "bytes": 2025483,
+        "bytes": 2053631,
         "contentType": "image/jpeg"
       }
     },
@@ -75348,7 +75361,7 @@
     }
   ],
   "wikiMaximumPass": {
-    "runAt": "2026-11-23T14:46:53.231Z",
+    "runAt": "2026-11-30T15:36:10.582Z",
     "sourcesChecked": {
       "pc": "https://wiki.leagueoflegends.com/en-us/Category:High_definition_champion_skins",
       "wr": "https://wiki.leagueoflegends.com/en-us/Category:WR_High_definition_champion_skins",
@@ -75357,7 +75370,7 @@
     "historicalChecked": 657,
     "historicalUpgraded": 70,
     "catalogChecked": 2691,
-    "catalogUpgraded": 7,
+    "catalogUpgraded": 0,
     "catalogCardsRepaired": 0,
     "chromaChecked": 129,
     "chromaUpgraded": 0,
@@ -75366,12 +75379,12 @@
     "noExactWikiHd": 815
   },
   "finalHdPass": {
-    "runAt": "2026-11-23T14:47:56.744Z",
+    "runAt": "2026-11-30T15:37:14.266Z",
     "historicalSearched": 211,
     "historicalRecoveredHigher": 3,
     "catalogSearched": 2654,
     "catalogRecoveredHigher": 0,
     "cardFallbacksRepaired": 0,
-    "stillUnresolved": 7
+    "stillUnresolved": 8
   }
 }
