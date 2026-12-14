@@ -17607,6 +17607,17 @@
       "hdVerifiedAt": "2026-09-11T22:46:01.039Z"
     },
     {
+      "id": "heimerdinger::mr-snoozledinger::wild-rift",
+      "champ": "Heimerdinger",
+      "skin": "Mr. Snoozledinger",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-11",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Heimerdinger_Mr.SnoozledingerSkin_WR.jpg?78a7a",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-14T20:55:18.445Z"
+    },
+    {
       "id": "hwei::sinful-shores-hwei::pc",
       "champ": "Hwei",
       "skin": "Sinful Shores Hwei",
@@ -29591,6 +29602,16 @@
       "hdVerifiedAt": "2026-09-11T22:46:05.888Z"
     },
     {
+      "id": "nami::winter-wonder-nami::pc",
+      "champ": "Nami",
+      "skin": "Winter Wonder Nami",
+      "releaseDate": "2026-12-09",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Nami_WinterWonderSkin.jpg?8c513",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-14T20:55:18.445Z"
+    },
+    {
       "id": "nasus::classic-nasus::pc",
       "champ": "Nasus",
       "skin": "Classic Nasus",
@@ -34699,6 +34720,16 @@
       "sourceKind": "wiki-prestige-2022-special-edition",
       "cardSource": "league-wiki-current-client",
       "hdSource": "league-wiki-hd-maximum"
+    },
+    {
+      "id": "riven::victorious-riven::pc",
+      "champ": "Riven",
+      "skin": "Victorious Riven",
+      "releaseDate": "2026-12-09",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Riven_VictoriousSkin.jpg?2fc09",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-14T20:55:18.445Z"
     },
     {
       "id": "rumble::classic-rumble::pc",
@@ -45731,6 +45762,16 @@
       "hdVerifiedAt": "2026-10-19T10:02:48.362Z"
     },
     {
+      "id": "volibear::snow-day-volibear::pc",
+      "champ": "Volibear",
+      "skin": "Snow Day Volibear",
+      "releaseDate": "2026-12-09",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Volibear_SnowDaySkin.jpg?1a5ab",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-14T20:55:18.445Z"
+    },
+    {
       "id": "warwick::warhound-warwick::pc",
       "champ": "Warwick",
       "skin": "Warhound Warwick",
@@ -47968,6 +48009,16 @@
       "hdVerifiedAt": "2026-09-11T22:46:12.311Z"
     },
     {
+      "id": "yorick::santa-yorick::pc",
+      "champ": "Yorick",
+      "skin": "Santa Yorick",
+      "releaseDate": "2026-12-09",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Yorick_SantaSkin.jpg?7cdce",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-14T20:55:18.445Z"
+    },
+    {
       "id": "yunara::t1-yunara::pc",
       "champ": "Yunara",
       "skin": "T1 Yunara",
@@ -49913,7 +49964,7 @@
       ]
     }
   ],
-  "catalogGeneratedAt": "2026-12-07T15:25:10.720Z",
+  "catalogGeneratedAt": "2026-12-14T20:55:20.193Z",
   "catalogStrategy": "single runtime catalogue; champions A-Z; existing per-champion skin order preserved; distinct chroma splash arts stay immediately after their parent skin; duplicate artwork remains excluded",
   "catalogSync": {
     "sources": [
@@ -49921,18 +49972,18 @@
       "Module:SkinDataWR/data"
     ],
     "PC": {
-      "total": 2158,
-      "missing": 0,
-      "added": 0,
+      "total": 2161,
+      "missing": 4,
+      "added": 4,
       "unresolved": 0
     },
     "Wild Rift": {
-      "total": 1110,
-      "missing": 7,
-      "added": 7,
+      "total": 1124,
+      "missing": 1,
+      "added": 1,
       "unresolved": 0
     },
-    "added": 7,
+    "added": 5,
     "unresolved": []
   },
   "qualityPolicy": "For every current skin: preserve the standard/original splash for cards; use the highest-resolution exact-match League Wiki HD/WR HD splash for fullscreen when available; never substitute another skin, prestige edition, special edition or chroma merely for more pixels.",
