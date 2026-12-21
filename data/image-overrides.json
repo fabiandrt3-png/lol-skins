@@ -8805,6 +8805,17 @@
       "hdSource": "league-wiki-hd-maximum"
     },
     {
+      "id": "aatrox::iconoclast-aatrox::wild-rift",
+      "champ": "Aatrox",
+      "skin": "Iconoclast Aatrox",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-18",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Aatrox_IconoclastSkin_WR.jpg?1bf8e",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-21T11:51:17.440Z"
+    },
+    {
       "id": "ahri::classic-ahri::19",
       "champ": "Ahri",
       "skin": "Classic Ahri",
@@ -38549,6 +38560,17 @@
       "cardVerifiedAt": "2026-09-11T22:40:37.130Z"
     },
     {
+      "id": "skarner::robot-cleaner-skarner::wild-rift",
+      "champ": "Skarner",
+      "skin": "Robot Cleaner Skarner",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-18",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Skarner_RobotCleanerSkin_WR.jpg?69bcb",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-21T11:51:17.440Z"
+    },
+    {
       "id": "smolder::classic-smolder::pc",
       "champ": "Smolder",
       "skin": "Classic Smolder",
@@ -44172,6 +44194,17 @@
       "hdSource": "league-wiki-hd-maximum"
     },
     {
+      "id": "vayne::iconoclast-vayne::wild-rift",
+      "champ": "Vayne",
+      "skin": "Iconoclast Vayne",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-18",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Vayne_IconoclastSkin_WR.jpg?8e86a",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-21T11:51:17.440Z"
+    },
+    {
       "id": "veigar::prestige-magma-chamber-veigar::pc",
       "champ": "Veigar",
       "skin": "Prestige Magma Chamber Veigar",
@@ -46394,6 +46427,28 @@
       "sourceKind": "wiki-catalog-sync",
       "cardSource": "league-wiki-current-client",
       "cardVerifiedAt": "2026-09-11T22:40:37.130Z"
+    },
+    {
+      "id": "warwick::dark-iconoclast-warwick::wild-rift",
+      "champ": "Warwick",
+      "skin": "Dark Iconoclast Warwick",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-18",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Warwick_DarkIconoclastSkin_WR.jpg?aa588",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-21T11:51:17.440Z"
+    },
+    {
+      "id": "warwick::light-iconoclast-warwick::wild-rift",
+      "champ": "Warwick",
+      "skin": "Light Iconoclast Warwick",
+      "type": "Wild Rift",
+      "releaseDate": "2026-12-18",
+      "image": "https://wiki.leagueoflegends.com/en-us/images/Warwick_LightIconoclastSkin_WR.jpg?3b478",
+      "sourceKind": "wiki-catalog-sync",
+      "cardSource": "league-wiki-current-client",
+      "cardVerifiedAt": "2026-12-21T11:51:17.440Z"
     },
     {
       "id": "wukong::classic-wukong::pc",
@@ -50306,7 +50361,7 @@
       ]
     }
   ],
-  "catalogGeneratedAt": "2026-12-14T20:55:20.193Z",
+  "catalogGeneratedAt": "2026-12-21T11:51:18.829Z",
   "catalogStrategy": "single runtime catalogue; champions A-Z; existing per-champion skin order preserved; distinct chroma splash arts stay immediately after their parent skin; duplicate artwork remains excluded",
   "catalogSync": {
     "sources": [
@@ -50315,14 +50370,14 @@
     ],
     "PC": {
       "total": 2161,
-      "missing": 4,
-      "added": 4,
+      "missing": 0,
+      "added": 0,
       "unresolved": 0
     },
     "Wild Rift": {
       "total": 1124,
-      "missing": 1,
-      "added": 1,
+      "missing": 5,
+      "added": 5,
       "unresolved": 0
     },
     "added": 5,
