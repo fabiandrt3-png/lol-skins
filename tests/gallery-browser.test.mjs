@@ -14,6 +14,10 @@ function fixtures() {
     set(value) {
       if (/^https:/.test(value)) {
         this.dataset.original = value;
+        if (this.dataset.review && ['wiki.leagueoflegends.com','i.imgur.com','imgur.com','ddragon.leagueoflegends.com','raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(new URL(value).hostname)) {
+          descriptor.set.call(this, value);
+          return;
+        }
         value = this.fetchPriority === "high" && !this.isConnected ? "/hd.svg" : "/card.svg";
       }
       descriptor.set.call(this, value);
@@ -49,7 +53,7 @@ async function serve(req, res) {
   }
   let content = await readFile(new URL(".." + file, import.meta.url), "utf8");
   if (file === "/index.html") {
-    res.setHeader("Content-Security-Policy", "img-src 'self' data:");
+    res.setHeader("Content-Security-Policy", "img-src 'self' data: https:");
     content = content.replace(/<link rel="preconnect".*>/g, "")
       .replace("<head>", `<head><script>(${fixtures.toString()})();</script>`);
   }
@@ -71,7 +75,7 @@ async function until(fn, description) {
   assert.fail("Timed out waiting for " + description);
 }
 
-test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
+test("Chrome gallery on desktop and phone", { timeout: 160000 }, async t => {
   const binary = process.env.CHROMEDRIVER || "chromedriver";
   if (spawnSync(binary, ["--version"]).status !== 0) {
     return t.skip("ChromeDriver not installed");
@@ -258,4 +262,31 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await wait("!$('#lightbox').open && !!navigator.serviceWorker.controller");
     t.diagnostic(`Chrome ${width}×${height} passed`);
   }
+  await request("/goog/cdp/execute",{cmd:"Emulation.setEmulatedMedia",params:{features:[{name:"prefers-color-scheme",value:"dark"}]}});
+  const capture = async(label,selector) => {
+    await js(`for (const img of document.querySelectorAll(arguments[0])) {
+      if(img.getBoundingClientRect().top>innerHeight || !img.dataset.original)continue;
+      img.loading='eager';img.dataset.review="true";img.src=img.dataset.original;
+    }`,selector);
+    for(let tries=0;tries<36;tries++){if(await js("return Array.from(document.images).every(i=>i.getBoundingClientRect().top>=innerHeight||i.complete||!i.src)"))break;await sleep(250)}
+    await sleep(500);
+    const shot=await request("/goog/cdp/execute",{cmd:"Page.captureScreenshot",params:{format:"jpeg",quality:84}});
+    for(const part of shot.data.match(/.{1,4096}/g))t.diagnostic("Review-"+label+" "+part);
+  };
+  await emulate(1280,770,false);
+  await request("/url",{url:base+"/?preview"});
+  await wait("document.querySelectorAll('.champion-card').length>150");
+  await capture("desktop",".champion-card img");
+  await emulate(390,844,true);
+  await capture("phone",".champion-card img");
+  await click('[data-champion="Camille"]');
+  await wait("$('#pageTitle').textContent==='Camille'");
+  await capture("detail","#heroImage, .skin-preview img");
+  await emulate(1280,780,false);
+  await capture("wide","#heroImage, .skin-preview img");
+  await click('[data-view="explore"]');
+  await wait("!!$('.theme-tile')");
+  await capture("explore",".theme-tile img");
+  await emulate(390,844,true);
+  await capture("discover",".theme-tile img");
 });
