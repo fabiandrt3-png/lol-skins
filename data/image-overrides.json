@@ -50028,7 +50028,7 @@
       ]
     }
   ],
-  "catalogGeneratedAt": "2026-12-21T11:51:18.829Z",
+  "catalogGeneratedAt": "2026-12-22T20:56:23.071Z",
   "catalogStrategy": "single runtime catalogue; champions A-Z; existing per-champion skin order preserved; distinct chroma splash arts stay immediately after their parent skin; duplicate artwork remains excluded",
   "catalogSync": {
     "sources": [
@@ -50043,11 +50043,11 @@
     },
     "Wild Rift": {
       "total": 1124,
-      "missing": 5,
-      "added": 5,
+      "missing": 0,
+      "added": 0,
       "unresolved": 0
     },
-    "added": 5,
+    "added": 0,
     "unresolved": []
   },
   "qualityPolicy": "For every current skin: preserve the standard/original splash for cards; use the highest-resolution exact-match League Wiki HD/WR HD splash for fullscreen when available; never substitute another skin, prestige edition, special edition or chroma merely for more pixels.",
