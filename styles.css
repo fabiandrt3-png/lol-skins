@@ -335,7 +335,7 @@ html:has(#lightbox[open]) { overflow: hidden; }
   #lightboxNext { justify-self: start; }
   .lightbox-toolbar { padding-inline: 12px 6px; gap: 2px; }
   .lightbox-toolbar .round { width: 40px; background: transparent; }
-  .caption strong { font-size: 14px; }
+  .caption strong { font-size: 14px; line-height: 1.18; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .caption span { font-size: 11px; }
   .filters { gap: 6px; }
   .filters button { font-size: 13px; padding-inline: 12px; }
@@ -355,8 +355,8 @@ html:has(#lightbox[open]) { overflow: hidden; }
   .champion-card svg { display: none; }
   #filterRow { gap: 4px; margin-top: 14px; }
   #skinHeading { margin-top: 16px; }
-  #filterRow:not([hidden]) ~ #skinHeading { margin-top: 6px; }
-  .sort { max-width: 100%; margin-left: 0; }
+  #filterRow:not([hidden]) ~ #skinHeading { margin: 12px 0; }
+  .sort { max-width: 54%; }
   .sort select { padding-left: 24px; }
   .sort svg { left: 0; }
   .sort select { min-width: 0; font-size: 13px; }

@@ -71,3 +71,10 @@ test("every artwork and alias is addressable with original collection order", as
   }
   t.diagnostic(`${index.champions.length} champions, ${skins.length} illustrations, ${index.byId.size} IDs, ${index.all.filter(i => i.platforms.includes("Legends of Runeterra")).length} LoR`);
 });
+
+test("legacy icon links keep the original Imgur ID and provide a square fallback", () => {
+  const img = "https://wiki.leagueoflegends.com/en-us/Special:Redirect/file/Aatrox_OriginalSkin.jpg";
+  assert.deepEqual(championIcons([{ iconCandidates: ["https://imgur.com/o7IphRR.png"], imageCandidates: [img] }]), [
+    "https://i.imgur.com/o7IphRR.png", "https://wiki.leagueoflegends.com/en-us/images/Aatrox_OriginalSquare.png", img,
+  ]);
+});

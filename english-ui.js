@@ -52,10 +52,12 @@ export function championIcons(skins) {
   // Never substitute another champion when only LoR art is available.
   const classic = skins.find(skin => /^Classic\b/i.test(skin.skin)) || skins[0];
   const originals = classic.imageCandidates || [];
-  const squares = originals.filter(url =>
-    /^https:\/\/wiki\.leagueoflegends\.com\/en-us\/images\/[^/]+_OriginalSkin\.jpg/i.test(url)
-  ).map(url => url.replace(/_OriginalSkin\.jpg.*$/i, "_OriginalSquare.png"));
-  return [...new Set([...explicit, ...squares, ...originals, classic.image].filter(Boolean))];
+  const squares = originals.flatMap(url => {
+    const file = url.match(/^https:\/\/wiki\.leagueoflegends\.com\/en-us\/(?:images|Special:Redirect\/file)\/([^/?#]+)_OriginalSkin(?:_HD)?\.(?:jpg|png)(?:[?#].*)?$/i);
+    return file ? [`https://wiki.leagueoflegends.com/en-us/images/${file[1]}_OriginalSquare.png`] : [];
+  });
+  const direct = explicit.map(url => url.replace(/^https:\/\/imgur\.com\//, "https://i.imgur.com/"));
+  return [...new Set([...direct, ...squares, ...originals, classic.image].filter(Boolean))];
 }
 
 export function indexGallery(skins) {

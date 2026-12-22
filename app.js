@@ -60,7 +60,12 @@ function readRoute() {
   const requested = params.get("champion") || new URLSearchParams(location.search).get("champ");
   const champion = gallery.byChampion.has(requested) ? requested : null;
   const view = views.has(params.get("view")) ? params.get("view") : "champions";
-  return { champion, view, skin: gallery.byId.get(params.get("skin")) };
+  const skin = gallery.byId.get(params.get("skin"));
+  // A copied address opens the champion. Browser history can also reopen
+  // an artwork within the global results that led to it.
+  const source = history.state?.preview && history.state?.source;
+  if (skin && source) return { ...source, skin };
+  return { champion: skin?.skin.champ || champion, view, skin };
 }
 
 function snapshot() {
@@ -116,6 +121,13 @@ function restorePage() {
   if (next.skin) {
     const index = visible.indexOf(next.skin);
     if (index >= 0) showPreview(index, false);
+    else if (history.state?.gallery) {
+      // A shared favorite may have been removed since this history entry.
+      const url = new URL(location.href);
+      url.hash = new URLSearchParams({ champion: next.skin.skin.champ, skin: next.skin._id });
+      history.replaceState(null, "", url);
+      restorePage();
+    }
   }
 }
 
@@ -203,6 +215,7 @@ function render() {
   $("champions").replaceChildren(...champions.map(championCard));
   controls.hidden = home;
   $("sort").value = filters.order;
+  $("sort").parentElement.hidden = home;
   for (const button of controls.querySelectorAll("button")) {
     const type = button.dataset.filter;
     button.hidden = type === "favorites" && view === "favorites";
@@ -263,10 +276,9 @@ function showPreview(index, push) {
   cancelAnimationFrame(searchFrame);
   if (push) savePage();
   const url = new URL(location.href);
-  const params = new URLSearchParams(url.hash.slice(1));
-  params.set("skin", skin._id);
-  url.hash = params;
-  if (push) history.pushState({ ...snapshot(), preview: true }, "", url);
+  url.hash = new URLSearchParams({ champion: skin.champ, skin: skin._id });
+  const source = { champion: route.champion, view: route.view };
+  if (push) history.pushState({ ...snapshot(), preview: true, source }, "", url);
   else history.replaceState(history.state, "", url);
   lastLocation = location.href;
   activeIndex = index;

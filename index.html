@@ -59,14 +59,6 @@
           <button data-filter="chroma">Chromas</button>
           <button data-filter="favorites" aria-label="Favorites" title="Favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
         </div>
-        <label class="sort"><svg aria-hidden="true"><use href="#i-order"/></svg>
-          <select id="sort" aria-label="Sort skins">
-            <option value="collection">Collection order</option>
-            <option value="new">Newest first</option>
-            <option value="old">Oldest first</option>
-            <option value="name">Name A–Z</option>
-          </select>
-        </label>
       </div>
       <p id="resultCount" class="visually-hidden" role="status"></p>
       <p id="loadingState" role="status">Loading gallery…</p>
@@ -78,6 +70,14 @@
       <div class="champion-grid" id="champions"></div>
       <div id="skinHeading" hidden>
         <h2>Skins</h2><span id="count"></span>
+        <label class="sort"><svg aria-hidden="true"><use href="#i-order"/></svg>
+          <select id="sort" aria-label="Sort skins">
+            <option value="collection">Collection order</option>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
       </div>
       <div class="skin-grid" id="cardGrid"></div>
       <button id="more" type="button" hidden>Show more</button>

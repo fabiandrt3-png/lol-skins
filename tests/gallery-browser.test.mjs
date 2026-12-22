@@ -14,6 +14,11 @@ function fixtures() {
     set(value) {
       if (/^https:/.test(value)) {
         this.dataset.original = value;
+        if (this.dataset.review && ['wiki.leagueoflegends.com','i.imgur.com','ddragon.leagueoflegends.com',
+          'raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(new URL(value).hostname)) {
+          descriptor.set.call(this, value);
+          return;
+        }
         value = this.fetchPriority === "high" && !this.isConnected ? "/hd.svg" : "/card.svg";
       }
       descriptor.set.call(this, value);
@@ -163,6 +168,19 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await wait("$('#hero').hidden && $('#searchInput').value === 'camille'");
     await click('[data-view="favorites"]');
     assert.equal(await js("return $('#cardGrid').childElementCount"), 1);
+    await click(".skin-preview");
+    await wait("$('#lightbox').open");
+    assert.ok(await js("return location.hash.includes('champion=Camille&skin=')"));
+    await click("#lightboxClose");
+    await wait("!$('#lightbox').open");
+    assert.equal(await js("return location.hash"), "#view=favorites");
+    await click(".favorite-button");
+    assert.equal(await js("return $('#emptyState h2').textContent"), "No favorites yet");
+    await click("#reset");
+    assert.equal(await js("return location.hash"), "#view=skins");
+    await request("/url", { url: base + "/?next=" + width + "#champion=Camille" });
+    await wait("$('#pageTitle').textContent === 'Camille' && $('.favorite-button')");
+    await click(".favorite-button");
     await click('[data-view="skins"]');
     assert.equal(await js("return $('#cardGrid').childElementCount"), 36);
     await click("#more");
@@ -186,12 +204,9 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
   const capture = async (label, selector) => {
     await js(`for (const img of document.querySelectorAll(arguments[0])) {
       if (img.getBoundingClientRect().top > innerHeight || !img.dataset.original) continue;
-      const url = new URL(img.dataset.original);
-      if (!['wiki.leagueoflegends.com','imgur.com','ddragon.leagueoflegends.com',
-        'raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(url.hostname)) continue;
       img.loading = 'eager';
-      img.onerror = null;
-      img.setAttribute('src', url.href);
+      img.dataset.review = "true";
+      img.src = img.dataset.original;
     }`, selector);
     for (let tries = 0; tries < 30; tries++) {
       if (await js("return Array.from(document.images).every(i => i.getBoundingClientRect().top >= innerHeight || i.complete || !i.src)")) break;
@@ -212,4 +227,6 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
   await click('[data-champion="Camille"]');
   await wait("$('#pageTitle').textContent === 'Camille'");
   await capture("detail", "#heroImage, .skin-preview img");
+  await emulate(1280, 780, false);
+  await capture("wide", "#heroImage, .skin-preview img");
 });
