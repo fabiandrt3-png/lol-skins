@@ -38,17 +38,22 @@ async function serve(req, res) {
     res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" });
     return res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="${hd ? 3200 : 800}" height="${hd ? 1800 : 450}"><rect width="100%" height="100%" fill="steelblue"/></svg>`);
   }
-  if (pathname !== "/" && !/^\/(?:[a-z-]+\.(?:js|css)|version\.json|data\/[a-z-]+\.(?:json|txt))$/.test(pathname)) {
+  if (pathname !== "/" && !/^\/(?:[a-z-]+\.(?:js|css)|version\.json|manifest\.webmanifest|icons\/gallery-\d+\.png|data\/[a-z-]+\.(?:json|txt))$/.test(pathname)) {
     res.writeHead(404);
     return res.end();
   }
   const file = pathname === "/" ? "/index.html" : pathname;
+  if (file.endsWith(".png")) {
+    res.writeHead(200, { "Content-Type": "image/png" });
+    return res.end(await readFile(new URL(".." + file, import.meta.url)));
+  }
   let content = await readFile(new URL(".." + file, import.meta.url), "utf8");
   if (file === "/index.html") {
+    res.setHeader("Content-Security-Policy", "img-src 'self' data:");
     content = content.replace(/<link rel="preconnect".*>/g, "")
       .replace("<head>", `<head><script>(${fixtures.toString()})();</script>`);
   }
-  const type = { js: "text/javascript", css: "text/css", html: "text/html", json: "application/json" };
+  const type = { webmanifest: "application/manifest+json", js: "text/javascript", css: "text/css", html: "text/html", json: "application/json" };
   res.writeHead(200, { "Content-Type": (type[file.split(".").pop()] || "text/plain") + ";charset=utf-8" });
   res.end(content);
 }
@@ -201,6 +206,56 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await click("#lightboxClose");
     await wait("!$('#lightbox').open");
     assert.equal(await js("return location.hash"), "#champion=Akshan");
+    await click('[data-view="explore"]');
+    await wait("!!$('.theme-tile')");
+    await click('[data-group="skinLines"]');
+    await search("K/DA");
+    await wait("$('.theme-tile strong')?.textContent === 'K/DA'");
+    await click(".theme-tile");
+    await wait("$('#themeName').textContent === 'K/DA' && !!$('.skin-card')");
+    assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
+    await click(".add-folder");
+    await js("$('#folderName').value = 'Test ' + innerWidth; $('#createFolder').requestSubmit()");
+    await wait("!$('#folders').open");
+    await click('[data-view="favorites"]');
+    await js("$('#collection').value = 'Test ' + innerWidth; $('#collection').dispatchEvent(new Event('change'))");
+    await wait("$('#cardGrid').childElementCount === 1");
+    assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
+    await click('[data-view="explore"]');
+    await click('#discovery a[href="#view=latest"]');
+    await wait("!!$('.skin-card') && $('#sort').value === 'new'");
+    await click("#exploreBack");
+    await click("#shuffle");
+    await wait("$('#lightbox').open");
+    await click("#lightboxClose");
+    await wait("!$('#lightbox').open");
+    await request("/url", { url: base + "/?tools=" + width + "#champion=Ahri" });
+    await wait("$('#pageTitle').textContent === 'Ahri' && !!$('.skin-card')");
+    await click("#nextChampion");
+    await wait("$('#pageTitle').textContent !== 'Ahri'");
+    await click("#prevChampion");
+    await wait("$('#pageTitle').textContent === 'Ahri'");
+    await click(".skin-preview");
+    await wait("$('#lightbox').open && $('#lightbox').dataset.hdState === 'ready'");
+    await click("#viewerTools");
+    await wait("$('#resolution').textContent.startsWith('3200') && !$('#download').disabled");
+    await click("#immersive");
+    assert.equal(await js("return $('#lightbox').classList.contains('immersive')"), true);
+    await js("$('#lightbox').dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))");
+    for (const [button, label] of [["#compareGame", "PC"], ["#compareTime", "Previous"]]) {
+      await click("#viewerTools");
+      assert.equal(await js("return !$(arguments[0]).hidden", button), true);
+      await click(button);
+      await wait("$('#comparison').open && $('#matchStatus').textContent === ''");
+      assert.equal(await js("return $('#leftLabel').textContent"), label);
+      assert.equal(await js("return $('#before').dataset.original !== $('#after').dataset.original"), true);
+      await js("$('#divider').value = 30; $('#divider').dispatchEvent(new Event('input'))");
+      assert.equal(await js("return $('#comparison').style.getPropertyValue('--split')"), "30%");
+      await click("#comparison [data-dismiss]");
+      await sleep(50);
+    }
+    await click("#lightboxClose");
+    await wait("!$('#lightbox').open && !!navigator.serviceWorker.controller");
     t.diagnostic(`Chrome ${width}×${height} passed`);
   }
 });

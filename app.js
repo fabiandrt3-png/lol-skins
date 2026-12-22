@@ -1,6 +1,9 @@
-import { indexGallery, matches, searchTerms, filterSkins, restoreFavorites, WR, LOR } from "./english-ui.js?v=20261222-1";
-import { preview, upgrade } from "./images.js?v=20261222-1";
-import { createViewer } from "./lightbox-hd.js?v=20261222-1";
+import { setupCollections } from "./collections.js?v=20261222-5";
+import { platformPairs, setupDiscovery } from "./discover.js?v=20261222-5";
+import { setupTools } from "./viewer-tools.js?v=20261222-5";
+import { indexGallery, matches, searchTerms, filterSkins, restoreFavorites, WR, LOR } from "./english-ui.js?v=20261222-5";
+import { preview, upgrade } from "./images.js?v=20261222-5";
+import { createViewer } from "./lightbox-hd.js?v=20261222-5";
 
 const $ = id => document.getElementById(id);
 const input = $("searchInput");
@@ -10,18 +13,19 @@ const dialog = $("lightbox");
 const FAVORITES_KEY = "lol-skins:favorites:v2";
 const BATCH = 36;
 const platforms = { pc: "PC", "wild-rift": WR, lor: LOR };
-const views = new Map([["champions", "Champions"], ["skins", "All skins"], ["favorites", "Favorites"]]);
+const views = new Map([["champions", "Champions"], ["skins", "All skins"], ["favorites", "Favorites"], ["explore", "Explore"], ["latest", "Latest"]]);
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 let gallery, favorites, route, filters, visible = [], activeIndex = -1;
 let limit = BATCH;
-let searchFrame;
+let searchFrame, collections, discovery, tools;
+let themeBatches = 1;
 let refreshOnClose = false;
 let lastLocation;
 const viewer = createViewer({ preview, upgrade, onSlide: slide, onClose: closePreview,
   onFavorite: toggleFavorite, onShare: copyLink });
 
 async function assets() {
-  let version = "20261222-1";
+  let version = "20261222-5";
   try {
     const response = await fetch("version.json", { cache: "no-store" });
     if (response.ok) version = (await response.json()).version || version;
@@ -45,6 +49,7 @@ function getFavorites() {
 function saveFavorites(ids) {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]));
+    return true;
   } catch {
     $("resultCount").classList.remove("visually-hidden");
     $("resultCount").textContent = "Favorites are available in this tab only.";
@@ -65,11 +70,12 @@ function readRoute() {
   // an artwork within the global results that led to it.
   const source = history.state?.preview && history.state?.source;
   if (skin && source) return { ...source, skin };
-  return { champion: skin?.skin.champ || champion, view, skin };
+  return { champion: skin?.skin.champ || champion, view, skin,
+    theme: params.get("theme"), group: params.get("group") };
 }
 
 function snapshot() {
-  return { ...history.state, gallery: true, filters, search: input.value, y: scrollY, limit };
+  return { ...history.state, gallery: true, filters, search: input.value, y: scrollY, limit, themeBatches, folder: collections.name() };
 }
 
 function savePage() {
@@ -89,12 +95,18 @@ function restorePage() {
   const next = readRoute();
   const saved = history.state?.gallery ? history.state : {};
   if (dialog.open && !next.skin && next.champion === route.champion && next.view === route.view) {
+    tools.close();
     hidePreview();
     return;
   }
+  tools.close();
   hidePreview();
   route = next;
   filters = saved.filters || defaults();
+  if (!saved.filters && route.view === "latest") filters.order = "new";
+  themeBatches = saved.themeBatches || 1;
+  collections.select(saved.folder || "");
+  $("libraryStatus").hidden = true;
   input.value = saved.search || "";
   limit = saved.limit || BATCH;
   const { champion, view } = route;
@@ -108,15 +120,29 @@ function restorePage() {
     const items = gallery.byChampion.get(champion);
     const cover = items.find(item => /^Classic\b/i.test(item.skin.skin)) || items[0];
     preview($("heroImage"), cover.skin.imageCandidates, "high");
+    const champions = gallery.champions;
+    const pos = champions.findIndex(item => item.name === champion);
+    for (const [id, delta] of [["prevChampion", -1], ["nextChampion", 1]]) {
+      const name = champions[(pos + delta + champions.length) % champions.length].name;
+      $(id).title = name;
+      $(id).setAttribute("aria-label", (delta < 0 ? "Previous" : "Next") + " champion · " + name);
+      $(id).onclick = () => go("#" + new URLSearchParams({ champion: name }), true);
+    }
   }
   input.placeholder = champion ? `Search ${champion} skins`
-    : view === "champions" ? "Search champions or skins" : "Search " + heading.toLowerCase();
+    : view === "champions" ? "Search champions or skins"
+    : view === "explore" ? (route.theme ? "Search skins" : "Search universes or skin lines")
+      : "Search " + heading.toLowerCase();
   input.setAttribute("aria-label", input.placeholder);
   for (const link of $("views").children) {
-    if (link.dataset.view === view && !champion) link.setAttribute("aria-current", "page");
+    if (link.dataset.view === (view === "latest" ? "explore" : view) && !champion) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   render();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !next.skin) {
+    document.querySelector("main").animate?.([{ opacity: .76, transform: "translateY(4px)" },
+      { opacity: 1, transform: "none" }], { duration: 170, easing: "ease-out" });
+  }
   window.scrollTo(0, saved.y || 0);
   if (next.skin) {
     const index = visible.indexOf(next.skin);
@@ -180,6 +206,7 @@ function skinCard({ skin, title, badges }, index) {
     date.textContent = dateFormat.format(new Date(skin.releaseDate));
     row.append(date);
   }
+  card.querySelector(".add-folder").dataset.collect = skin._id;
   favoriteButton(card.querySelector(".favorite-button"), skin._id);
   const img = button.querySelector("img");
   img.alt = title;
@@ -197,7 +224,7 @@ function appendBatch() {
 }
 
 function onlyFavorites() {
-  return route.view === "favorites" || filters.onlyFavorites;
+  return (route.view === "favorites" && !collections.current()) || filters.onlyFavorites;
 }
 
 function render() {
@@ -205,7 +232,9 @@ function render() {
   const { champion, view } = route;
   const home = !champion && view === "champions";
   const terms = searchTerms(input.value);
-  const showSkins = !home || terms.length > 0;
+  const group = discovery.display(route, input.value, themeBatches);
+  $("libraryBar").hidden = view !== "favorites";
+  const showSkins = !group.directory && (!home || terms.length > 0);
   $("alphabet").hidden = !home || showSkins;
   for (const button of $("alphabet").children) {
     button.setAttribute("aria-pressed", String(button.dataset.letter === filters.letter));
@@ -213,7 +242,19 @@ function render() {
   const champions = home ? gallery.champions.filter(item =>
     (!filters.letter || item.name.startsWith(filters.letter)) && matches(item.search, terms)) : [];
   $("champions").replaceChildren(...champions.map(championCard));
-  controls.hidden = home;
+  controls.hidden = home || group.directory;
+  if (group.directory) {
+    grid.replaceChildren();
+    visible = [];
+    $("skinHeading").hidden = true;
+    $("resultCount").textContent = group.count + " groups";
+    $("emptyState").hidden = group.count !== 0;
+    $("emptyState").querySelector("h2").textContent = "No matching groups";
+    $("emptyState").querySelector("p").textContent = "Try another name.";
+    $("reset").dataset.explore = "false";
+    $("reset").textContent = "Clear search";
+    return;
+  }
   $("sort").value = filters.order;
   $("sort").parentElement.hidden = home;
   for (const button of controls.querySelectorAll("button")) {
@@ -224,7 +265,9 @@ function render() {
         ? filters.platform === platforms[type] : filters.category === type;
     button.setAttribute("aria-pressed", String(active));
   }
-  const items = champion ? gallery.byChampion.get(champion) : gallery.all;
+  const folder = view === "favorites" && collections.current();
+  const items = champion ? gallery.byChampion.get(champion) : folder
+    ? gallery.all.filter(item => folder.has(item.skin._id)) : group.items;
   visible = showSkins ? filterSkins(items, { ...filters, terms, onlyFavorites: onlyFavorites() }, favorites) : [];
   $("skinHeading").hidden = !showSkins || !visible.length;
   $("skinHeading").querySelector("h2").textContent = home || champion ? "Skins" : "Results";
@@ -236,11 +279,12 @@ function render() {
   const empty = $("emptyState");
   empty.hidden = Boolean(champions.length || visible.length);
   if (!empty.hidden) {
-    const noneSaved = view === "favorites" && !gallery.all.some(item => favorites.has(item.skin._id));
-    empty.querySelector("h2").textContent = noneSaved ? "No favorites yet" : "No results";
-    empty.querySelector("p").textContent = noneSaved ? "Tap the heart on a skin to save it here." : "Try another search or clear the filters.";
-    $("reset").dataset.explore = String(noneSaved);
-    $("reset").textContent = noneSaved ? "Explore skins" : "Clear filters";
+    const noneSaved = view === "favorites" && !folder && !gallery.all.some(item => favorites.has(item.skin._id));
+    const noMembers = folder && items.length === 0;
+    empty.querySelector("h2").textContent = noMembers ? "Empty collection" : noneSaved ? "No favorites yet" : "No results";
+    empty.querySelector("p").textContent = noMembers ? "Use the folder button on any skin to add it here." : noneSaved ? "Tap the heart on a skin to save it here." : "Try another search or clear the filters.";
+    $("reset").dataset.explore = String(Boolean(noneSaved || noMembers));
+    $("reset").textContent = noneSaved || noMembers ? "Explore skins" : "Clear filters";
   }
 }
 
@@ -277,7 +321,7 @@ function showPreview(index, push) {
   if (push) savePage();
   const url = new URL(location.href);
   url.hash = new URLSearchParams({ champion: skin.champ, skin: skin._id });
-  const source = { champion: route.champion, view: route.view };
+  const source = { champion: route.champion, view: route.view, theme: route.theme, group: route.group };
   if (push) history.pushState({ ...snapshot(), preview: true, source }, "", url);
   else history.replaceState(history.state, "", url);
   lastLocation = location.href;
@@ -292,6 +336,7 @@ function slide(direction) {
 
 function hidePreview() {
   if (!dialog.open) return;
+  tools?.close();
   viewer.close();
   activeIndex = -1;
   if (refreshOnClose) {
@@ -355,7 +400,22 @@ function bindEvents() {
     render();
     input.focus();
   };
+  $("themeTabs").onclick = event => {
+    const group = event.target.closest("button")?.dataset.group;
+    if (group) go("#view=explore&group=" + group);
+  };
+  $("shuffle").onclick = () => {
+    go("#view=skins");
+    showPreview(Math.floor(Math.random() * visible.length), true);
+  };
   $("more").onclick = () => {
+    if (!$("themes").hidden) {
+      const next = $("themes").childElementCount;
+      discovery.more();
+      themeBatches = discovery.batches();
+      $("themes").children[next]?.focus({ preventScroll: true });
+      return;
+    }
     const first = grid.childElementCount;
     limit += BATCH;
     appendBatch();
@@ -385,17 +445,19 @@ function bindEvents() {
   };
   grid.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (button?.dataset.favoriteId) toggleFavorite(button.dataset.favoriteId);
+    if (button?.dataset.collect) collections.open(button.dataset.collect);
+    else if (button?.dataset.favoriteId) toggleFavorite(button.dataset.favoriteId);
     else if (button?.dataset.skinIndex != null) showPreview(Number(button.dataset.skinIndex), true);
   });
   input.addEventListener("input", () => {
     filters.letter = "";
+    themeBatches = 1;
     limit = BATCH;
     cancelAnimationFrame(searchFrame);
     searchFrame = requestAnimationFrame(render);
   });
   document.addEventListener("keydown", event => {
-    if (dialog.open || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (document.querySelector("dialog[open]") || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === "/" && document.activeElement !== input) {
       event.preventDefault();
       input.focus();
@@ -421,6 +483,17 @@ async function start() {
       return;
     }
     favorites = getFavorites();
+    discovery = setupDiscovery(gallery, preview);
+    collections = setupCollections({
+      index: gallery.byId, getHearts: () => favorites,
+      updateHearts: ids => { favorites = ids; syncFavorites(); return saveFavorites(ids); },
+      changed() {
+        if (route.view !== "favorites") return;
+        if (dialog.open) refreshOnClose = true;
+        else { limit = BATCH; render(); }
+      },
+    });
+    tools = setupTools({ viewer, pairs: platformPairs(gallery.byChampion), collections });
     buildAlphabet();
     bindEvents();
     $("loadingState").hidden = true;
@@ -431,3 +504,7 @@ async function start() {
 }
 
 await start();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Offline cache unavailable", error));
+}

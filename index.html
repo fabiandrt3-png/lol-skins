@@ -8,10 +8,15 @@
   <meta name="description" content="Browse League of Legends, Wild Rift and Legends of Runeterra splash art by champion. Search, save and share your favorite skins.">
   <title>LoL Skins</title>
   <link rel="preconnect" href="https://wiki.leagueoflegends.com">
-  <link rel="preconnect" href="https://imgur.com">
-  <link rel="stylesheet" href="styles.css?v=20261222-1">
-  <link rel="stylesheet" href="lore.css?v=20261222-1">
-  <link rel="modulepreload" href="app.js?v=20261222-1">
+  <link rel="preconnect" href="https://i.imgur.com">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="icons/gallery-192.png">
+  <link rel="apple-touch-icon" href="icons/gallery-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LoL Skins">
+  <link rel="stylesheet" href="styles.css?v=20261222-5">
+  <link rel="stylesheet" href="lore.css?v=20261222-5">
+  <link rel="modulepreload" href="app.js?v=20261222-5">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -26,11 +31,24 @@
     <symbol id="i-order" viewBox="0 0 24 24"><path d="M3 6h12M3 11h8M3 16h4M17 10v11m-4-4 4 4 4-4"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13.8 4-4m-5.8.4 4.7-4.7a4 4 0 1 1 5.6 5.6l-3 3m.3-.3-4.7 4.7a4 4 0 1 1-5.6-5.6l3-3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v14C9 17.5 6 17.5 2 18V4c4-.5 7-.5 10 2 3-2.5 6-2.5 10-2v14c-4-.5-7-.5-10 2"/></symbol>
+    <symbol id="i-explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16.5 7.5 14 14l-6.5 2.5L10 10Z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/><path d="M9 13h6m-3-3v6"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M12 2v20M7 10l-2 2 2 2m10-4 2 2-2 2"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8Zm9-1v6m-3-3h6"/></symbol>
   </svg>
   <main>
     <div id="hero" hidden>
       <img id="heroImage" alt="" decoding="async">
       <button id="backButton" class="round" type="button" aria-label="Go back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div id="neighbors">
+        <button id="prevChampion" class="round" type="button" aria-label="Previous champion" title="Previous champion"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button id="nextChampion" class="round" type="button" aria-label="Next champion" title="Next champion"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
       <h1 id="pageTitle" tabindex="-1"></h1>
     </div>
     <div class="workspace">
@@ -45,9 +63,32 @@
         <nav id="views" aria-label="Gallery">
           <a href="#" data-view="champions" title="Champions" aria-label="Champions" aria-current="page"><svg aria-hidden="true"><use href="#i-grid"/></svg></a>
           <a href="#view=skins" data-view="skins" title="All skins" aria-label="All skins"><svg aria-hidden="true"><use href="#i-gallery"/></svg></a>
+          <a href="#view=explore" data-view="explore" title="Explore" aria-label="Explore"><svg aria-hidden="true"><use href="#i-explore"/></svg></a>
           <a href="#view=favorites" data-view="favorites" title="Favorites" aria-label="Favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></a>
         </nav>
       </div>
+      <div id="discovery" class="action-row" hidden>
+        <a href="#view=latest"><svg aria-hidden="true"><use href="#i-star"/></svg> Latest releases</a>
+        <button id="shuffle"><svg aria-hidden="true"><use href="#i-shuffle"/></svg> Shuffle</button>
+      </div>
+      <div id="themeTabs" class="action-row" hidden>
+        <button data-group="universes">Universes</button>
+        <button data-group="skinLines">Skin lines</button>
+      </div>
+      <div id="themes" class="theme-grid" hidden></div>
+      <div id="trail" class="action-row" hidden>
+        <a id="exploreBack" href="#view=explore"><svg aria-hidden="true"><use href="#i-back"/></svg> Explore</a>
+        <h2 id="themeName"></h2>
+      </div>
+      <div id="libraryBar" class="action-row" hidden>
+        <label><select id="collection" aria-label="Select collection"></select></label>
+        <button id="newCollection"><svg aria-hidden="true"><use href="#i-folder"/></svg> New</button>
+        <button id="backup">Backup</button>
+        <button id="restore">Import</button>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+        <button id="removeCollection" hidden>Delete collection</button>
+      </div>
+      <output id="libraryStatus" hidden></output>
       <div id="alphabet" role="group" aria-label="Filter by first letter" hidden></div>
       <div id="filterRow" hidden>
         <div class="filters" role="group" aria-label="Filter skins">
@@ -91,7 +132,10 @@
       <button class="skin-preview"><img alt="" decoding="async"></button>
       <div class="skin-meta">
         <div><h3></h3><div class="badges"></div></div>
-        <button class="favorite-button round"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+        <div class="card-actions">
+          <button class="add-folder round" aria-label="Save to collection" title="Save to collection"><svg aria-hidden="true"><use href="#i-folder"/></svg></button>
+          <button class="favorite-button round"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+        </div>
       </div>
     </article>
   </template>
@@ -102,7 +146,7 @@
         <strong id="lightboxTitle"></strong>
       </div>
       <button id="lightboxLore" class="round lore-button" aria-label="Loading lore" aria-controls="lorePanel" aria-expanded="false" disabled><svg aria-hidden="true"><use href="#i-book"/></svg></button>
-      <button id="share" class="round" aria-label="Copy link to skin" title="Copy link to skin"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
+      <button id="viewerTools" class="round" type="button" aria-label="Artwork options" title="Artwork options"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
       <button id="lightboxFavorite" class="round" aria-label="Add to favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
       <button id="lightboxClose" class="round" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
@@ -117,10 +161,41 @@
     <button class="lightbox-nav round" id="lightboxNext" aria-label="Next skin"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
     <output id="message" hidden></output>
   </dialog>
+  <dialog class="sheet" id="options" aria-labelledby="toolsTitle">
+    <header><h2 id="toolsTitle">Artwork</h2><button class="round" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <p id="resolution" role="status"></p>
+    <button id="immersive"><svg aria-hidden="true"><use href="#i-expand"/></svg> Hide controls <kbd>F</kbd></button>
+    <button id="compareGame" hidden><svg aria-hidden="true"><use href="#i-compare"/></svg> PC / Wild Rift</button>
+    <button id="compareTime" hidden><svg aria-hidden="true"><use href="#i-compare"/></svg> Previous / Current</button>
+    <button id="saveCollection"><svg aria-hidden="true"><use href="#i-folder"/></svg> Save to collection</button>
+    <button id="share"><svg aria-hidden="true"><use href="#i-link"/></svg> Copy link to skin</button>
+    <button id="download"><svg aria-hidden="true"><use href="#i-download"/></svg> Download image</button>
+    <a id="original" target="_blank" rel="noopener noreferrer" hidden>Open original image ↗</a>
+    <p id="downloadStatus" role="status"></p>
+  </dialog>
+  <dialog class="sheet" id="folders" aria-labelledby="foldersTitle">
+    <header><h2 id="foldersTitle">Collections</h2><button class="round" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div id="folderList"></div>
+    <form id="createFolder">
+      <input id="folderName" type="text" maxlength="48" placeholder="Collection name" aria-label="Collection name" required>
+      <button>Create</button>
+    </form>
+    <p id="folderStatus" role="status"></p>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="compareTitle">
+    <header><h2 id="compareTitle">Compare</h2><button class="round" type="button" data-dismiss aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="comparison-stage">
+      <img id="after" alt="">
+      <img id="before" alt="">
+      <div class="split" aria-hidden="true"><svg aria-hidden="true"><use href="#i-compare"/></svg></div>
+      <input id="divider" aria-label="Comparison split" type="range" min="0" max="100" value="50">
+    </div>
+    <footer><span id="leftLabel"></span><span id="matchStatus" role="status"></span><span id="rightLabel"></span></footer>
+  </dialog>
   <noscript>Enable JavaScript to display the gallery.</noscript>
   <script type="module">
     try {
-      await import("./app.js?v=20261222-1");
+      await import("./app.js?v=20261222-5");
     } catch (error) {
       console.error(error);
       const status = document.getElementById("loadingState");
