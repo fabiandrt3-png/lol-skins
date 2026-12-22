@@ -1,4 +1,4 @@
-# LoL Skins
+# [LoL Skins](https://fabiandrt3-png.github.io/lol-skins/) · V4
 
 Galerie de splash arts League of Legends, Wild Rift et Legends of Runeterra. L’interface est en anglais et suit le thème clair ou sombre de l’appareil.
 
@@ -10,14 +10,16 @@ Captures de la galerie en mode sombre avec les images du catalogue. Chaque aper�
 | --- | --- |
 | [![Liste des champions sur ordinateur](docs/champions-desktop.jpg)](docs/champions-desktop.jpg) | [<img src="docs/champions-mobile.jpg" alt="Liste des champions sur téléphone" width="188">](docs/champions-mobile.jpg) |
 | [![Skins de Camille sur ordinateur](docs/camille-desktop.jpg)](docs/camille-desktop.jpg) | [<img src="docs/camille-mobile.jpg" alt="Skins de Camille sur téléphone" width="188">](docs/camille-mobile.jpg) |
+| [![Univers sur ordinateur](docs/explore-desktop.jpg)](docs/explore-desktop.jpg) | [<img src="docs/explore-mobile.jpg" alt="Univers sur téléphone" width="188">](docs/explore-mobile.jpg) |
 
 ## Parcourir la galerie
 
 - **Champions** conserve la grille de petites icônes. Sélectionne une lettre pour réduire la liste ou cherche directement un champion, une variante, une gamme ou un skin. Par exemple, `kaisa kda` retrouve les skins K/DA de Kai’Sa.
+- **[Explore](https://fabiandrt3-png.github.io/lol-skins/#view=explore)** ouvre les univers et les gammes. Essaie [K/DA](https://fabiandrt3-png.github.io/lol-skins/#view=explore&group=skinLines&theme=K%2FDA). **Latest releases** affiche les sorties datées de la plus récente à la plus ancienne. **Shuffle** ouvre une illustration au hasard dans le catalogue.
 - **All skins** rassemble les illustrations de tous les champions. Les cartes arrivent par lots de 36. **Show more** affiche le lot suivant.
 - **Favorites** regroupe les favoris de cet appareil. Le cœur d’une carte et celui de la visionneuse restent synchronisés, y compris entre deux onglets du même site.
-- Sur la page d’un champion, combine une plateforme, une catégorie et le cœur. **All** efface ces filtres. Le menu de tri propose l’ordre de la collection, les dates croissantes ou décroissantes et le nom du skin. Les dates absentes restent à la fin des tris par date.
-- Le bouton de lien copie une adresse directe vers le skin, indépendamment de tes filtres et de tes favoris. Les liens `#champion=Camille` fonctionnent toujours. Un niveau LoR possède son propre lien, par exemple `#champion=Akshan&skin=lor%3A%3Aakshan%3A%3Aoriginal%3A%3Alevel-2`.
+- Les flèches près du nom du champion mènent au précédent et au suivant. Sur une fiche, combine une plateforme, une catégorie et le cœur. **All** efface ces filtres. Le menu de tri propose l’ordre de la collection, les dates croissantes ou décroissantes et le nom du skin. Les dates absentes restent à la fin des tris par date.
+- Dans le menu **⋯** de la visionneuse, **Copy link to skin** copie une adresse directe vers le skin, indépendamment de tes filtres et de tes favoris. Les liens `#champion=Camille` fonctionnent toujours. Un niveau LoR possède son propre lien, par exemple `#champion=Akshan&skin=lor%3A%3Aakshan%3A%3Aoriginal%3A%3Alevel-2`.
 
 | Commande | Fonction |
 | --- | --- |
@@ -27,7 +29,22 @@ Captures de la galerie en mode sombre avec les images du catalogue. Chaque aper�
 | Molette ou double-clic | Zoomer à l’endroit du curseur, puis déplacer l’image par glissement |
 | `+`, `-`, `0` | Agrandir, réduire ou réinitialiser |
 | Pincement | Utiliser le zoom natif du téléphone |
-| Échap | Fermer le lore, réinitialiser le zoom de bureau ou fermer la visionneuse |
+| `F` | Masquer ou réafficher les commandes. Sur téléphone, choisir **Hide controls**, puis toucher l’image pour revenir |
+| Échap | Fermer le panneau actif, réinitialiser le zoom, réafficher les commandes ou fermer la visionneuse |
+
+## Comparer ou télécharger
+
+Ouvre [Classic Ahri](https://fabiandrt3-png.github.io/lol-skins/#champion=Ahri&skin=ahri%3A%3Aclassic-ahri%3A%3A19), puis **⋯**. **PC / Wild Rift** compare deux illustrations de la même édition. **Previous / Current** compare la version archivée à la version actuelle. Déplace la séparation au doigt, à la souris ou avec les touches fléchées. Chaque option apparaît seulement si les images correspondantes sont référencées.
+
+Le menu indique les dimensions de l’image chargée. **Download image** enregistre le fichier disponible après la recherche de la HD. Si l’hébergeur bloque le téléchargement direct, **Open original image** ouvre le fichier pour l’enregistrer depuis le navigateur.
+
+## Collections et sauvegarde
+
+Le bouton dossier ajoute un skin à une ou plusieurs collections, indépendamment du cœur. Retrouve-les dans **Favorites**. Le bouton **Backup** exporte les favoris et dossiers au format JSON. Sur l’autre appareil, ouvre **Favorites** puis **Import** et sélectionne ce fichier. Les dossiers de même nom sont fusionnés et les favoris existants conservés. Les données restent dans le navigateur, sans compte ni synchronisation distante.
+
+## Installation
+
+Sur iPhone, ouvre la galerie dans Safari, utilise le menu de partage et choisis **Sur l’écran d’accueil**. Sur ordinateur, utilise l’option d’installation de Chrome ou Edge lorsqu’elle est proposée. Après la première mise en cache, la liste et les collections restent consultables si le serveur est indisponible. Les illustrations distantes et certains textes nécessitent encore une connexion. Le préchargement HD se limite à l’image voisine dans la direction de lecture sur les connexions adaptées.
 
 ## Ajouter un skin manuellement
 
@@ -78,6 +95,11 @@ Sans sixième colonne, le tri est automatique. S’il manque une date et un pare
 - `english-ui.js` prépare les libellés, les badges, l’index de recherche et les tris avant le rendu
 - `images.js` charge les images, gère les erreurs temporaires et décode les sources HD
 - `lightbox-hd.js` gère les gestes, le clavier, le cadrage et le zoom
+- `viewer-tools.js` affiche les comparaisons, la résolution et les commandes de téléchargement
+- `editions.js` vérifie les noms de fichiers, les redirections connues et les références aux archives
+- `discover.js` regroupe les univers, gammes, sorties et paires PC / Wild Rift
+- `collections.js` gère les dossiers et les sauvegardes locales
+- `sw.js` et `manifest.webmanifest` permettent l’installation et la mise en cache de la galerie
 - `lore.js` — bouton et panneau de lore, sans modifier le carrousel ou le zoom
 - `data-loader.js` — charge le catalogue principal, les skins LoR générés et les ajouts manuels
 - `catalog-order.js` — tri chronologique, rattachement aux skins PC et dédoublonnage des illustrations
@@ -103,7 +125,7 @@ Pour chaque champion, les skins PC forment la base chronologique, avec Classic e
 
 Une même illustration, identifiée par son fichier source canonique et son skin, n'apparaît qu'une fois. Les miniatures et versions HD du même fichier sont rapprochées, les artworks distincts, chromas et niveaux LoR sont conservés. Un lien HD ou de secours commun ne suffit pas à fusionner deux skins. Les favoris d'un doublon sont transférés à la carte conservée. Les corrections de liens erronés sont appliquées avant cette comparaison.
 
-Les fichiers PC et Wild Rift peuvent aussi contenir la même illustration sous des noms différents, avec un recadrage, une symétrie ou une compression différente. Le catalogue utilise alors les équivalences visuelles vérifiées de `data/skin-visual-duplicates.json`. La carte PC est conservée avec les deux badges et reste accessible dans les deux filtres. Les favoris WR rejoignent cette carte, les chromas WR suivent toujours leur parent. Une équivalence n'est appliquée que si les deux identifiants, le skin et les fichiers principaux correspondent encore aux preuves. Les versions redessinées ou comportant des détails visuels différents restent séparées. La comparaison ne s'exécute pas dans le navigateur.
+Les fichiers PC et Wild Rift peuvent aussi contenir la même illustration sous des noms différents, avec un recadrage, une symétrie ou une compression différente. Le catalogue utilise alors les équivalences visuelles vérifiées de `data/skin-visual-duplicates.json`. La carte PC est conservée avec les deux badges et reste accessible dans les deux filtres. Les favoris WR rejoignent cette carte, les chromas WR suivent toujours leur parent. Une équivalence n'est appliquée que si les deux identifiants, le skin et les fichiers principaux correspondent encore aux preuves. Les versions redessinées ou comportant des détails visuels différents restent séparées. La détection visuelle des doublons se fait en amont.
 
 Les dates et univers proviennent des modules SkinData, SkinDataWR et LoRCosmetics du League of Legends Wiki. Un skin sans date fiable reste à la fin de son groupe, aucune date n'est inventée pour une sortie annulée ou annoncée. Une indisponibilité des métadonnées laisse fonctionner la galerie avec les dates du catalogue et les correspondances de noms exactes.
 
@@ -155,8 +177,10 @@ Les tests unitaires et d’intégration nécessitent Node.js 22 ou supérieur.
 node --test tests/*.test.mjs
 ```
 
+Le [bilan de l’audit V4](docs/audit-v4.md) précise les corrections et les sources à surveiller. `node scripts/audit-gallery.mjs` examine les URL de la galerie. Ajoute `--live` pour interroger les sources distantes en lecture seule.
+
 Les tests couvrent le catalogue complet, sa chronologie, les équivalences PC et Wild Rift, les variantes LoR, les ajouts manuels, la reprise après erreur, les libellés, la recherche, les favoris et le calcul du zoom.
 
 Le test de navigation utilise Chrome et ChromeDriver compatibles, détectés dans le PATH ou avec la variable `CHROMEDRIVER` pour le pilote. Sans le pilote, ce test est indiqué comme ignoré. Il démarre un serveur temporaire sur la boucle locale, charge les données du dépôt et simule les images distantes et le lore. Il vérifie l’interface aux formats 1440 × 900 et 390 × 844. La disponibilité réelle des hébergeurs reste l’objet de l’audit des splash arts.
 
-Pour une modification du code client, actualise le numéro des ressources dans `index.html`, `app.js` et `version.json`. Le catalogue et le lore suivent la version des données, que le workflow hebdomadaire peut faire évoluer indépendamment.
+Pour une modification du code client, actualise le numéro des ressources dans `index.html`, les imports des modules, `sw.js` et `version.json`. Le catalogue et le lore suivent la version des données, que le workflow hebdomadaire peut faire évoluer indépendamment.
