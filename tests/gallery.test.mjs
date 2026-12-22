@@ -1,3 +1,4 @@
+import { upgrade, preview } from "../images.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -77,4 +78,42 @@ test("legacy icon links keep the original Imgur ID and provide a square fallback
   assert.deepEqual(championIcons([{ iconCandidates: ["https://imgur.com/o7IphRR.png"], imageCandidates: [img] }]), [
     "https://i.imgur.com/o7IphRR.png", "https://wiki.leagueoflegends.com/en-us/images/Aatrox_OriginalSquare.png", img,
   ]);
+});
+
+test("preview failures advance to a fallback and expire without a reload", t => {
+  let now = 100;
+  t.mock.method(Date, "now", () => now);
+  const image = { classList: { add() {}, remove() {} } };
+  const urls = ["https://example.test/first.jpg", "https://example.test/second.jpg"];
+  preview(image, urls);
+  assert.equal(image.src, urls[0]);
+  image.onerror();
+  assert.equal(image.src, urls[1]);
+  preview(image, urls);
+  assert.equal(image.src, urls[1]);
+  now += 61000;
+  preview(image, urls);
+  assert.equal(image.src, urls[0]);
+});
+
+test("cancelled HD decoding cannot replace the next skin", async t => {
+  const previous = globalThis.Image;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.Image;
+    else globalThis.Image = previous;
+  });
+  const { promise, resolve } = Promise.withResolvers();
+  globalThis.Image = class {
+    decode() { return promise; }
+    removeAttribute() {}
+  };
+  const controller = new AbortController();
+  const status = { dataset: { hdState: "loading" } };
+  const image = { replaceWith: () => assert.fail("stale HD image installed") };
+  const handling = upgrade(image, { highResImageCandidates: ["https://example.test/hd.jpg"] },
+    controller.signal, status, () => assert.fail("stale callback"));
+  controller.abort();
+  resolve();
+  await handling;
+  assert.equal(status.dataset.hdState, "loading");
 });

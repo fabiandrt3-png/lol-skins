@@ -14,11 +14,6 @@ function fixtures() {
     set(value) {
       if (/^https:/.test(value)) {
         this.dataset.original = value;
-        if (this.dataset.review && ['wiki.leagueoflegends.com','i.imgur.com','ddragon.leagueoflegends.com',
-          'raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(new URL(value).hostname)) {
-          descriptor.set.call(this, value);
-          return;
-        }
         value = this.fetchPriority === "high" && !this.isConnected ? "/hd.svg" : "/card.svg";
       }
       descriptor.set.call(this, value);
@@ -121,6 +116,10 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await wait("document.querySelectorAll('.champion-card').length > 150");
     assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
     assert.equal(await js("return innerWidth"), width);
+    await search("no-such-skin-00000");
+    await wait("!$('#emptyState').hidden");
+    await click("#reset");
+    assert.equal(await js("return $('#searchInput').value"), "");
     await click('[data-letter="C"]');
     assert.equal(await js('return !!$(`[data-champion="Camille"]`) && !$(`[data-champion="Ahri"]`)'), true);
     await search("kaisa");
@@ -148,6 +147,11 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await click("#lightboxLore");
     assert.equal(await js("return $('#loreText').textContent"), "Test lore");
     await click(".lore-close");
+    await js("window.reviewImage = $('#lightboxImage')");
+    await click("#lightboxFavorite");
+    assert.equal(await js("return $('#lightboxFavorite').getAttribute('aria-pressed')"), "false");
+    assert.equal(await js("return window.reviewImage === $('#lightboxImage')"), true);
+    await click("#lightboxFavorite");
     assert.equal(await js(`const a = $('#lightboxImage').getBoundingClientRect();
       const f = $('#lightboxFigure').getBoundingClientRect();
       return Math.abs(a.x-f.x) < 1 && Math.abs(a.width-f.width) < 1 && a.bottom <= innerHeight &&
@@ -188,45 +192,15 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
     await request("/url", { url: base + "/?direct=" + width + "#champion=Akshan&skin=lor%3A%3Aakshan%3A%3Aoriginal%3A%3Alevel-2" });
     await wait("$('#lightbox').open && $('#lightbox').dataset.skinId.endsWith('level-2')");
-    await click("#lightboxPrev");
+    await wait("$('#lightbox').dataset.hdState === 'ready'");
+    const levelTwo = await js("return $('#lightboxImage').dataset.original");
+    await js("$('#lightbox').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))");
     await wait("$('#lightbox').dataset.skinId.endsWith('level-1') && $('#lightbox').dataset.hdState === 'ready'");
-    assert.ok((await js("return $('#lightboxImage').dataset.original")).length > 20);
+    const levelOne = await js("return $('#lightboxImage').dataset.original");
+    assert.ok(levelTwo && levelOne && levelOne !== levelTwo);
     await click("#lightboxClose");
     await wait("!$('#lightbox').open");
     assert.equal(await js("return location.hash"), "#champion=Akshan");
     t.diagnostic(`Chrome ${width}×${height} passed`);
   }
-
-  // Capture a visual review of the public, unauthenticated gallery for this branch.
-  await request("/goog/cdp/execute", { cmd: "Emulation.setEmulatedMedia", params: {
-    features: [{ name: "prefers-color-scheme", value: "dark" }],
-  } });
-  const capture = async (label, selector) => {
-    await js(`for (const img of document.querySelectorAll(arguments[0])) {
-      if (img.getBoundingClientRect().top > innerHeight || !img.dataset.original) continue;
-      img.loading = 'eager';
-      img.dataset.review = "true";
-      img.src = img.dataset.original;
-    }`, selector);
-    for (let tries = 0; tries < 30; tries++) {
-      if (await js("return Array.from(document.images).every(i => i.getBoundingClientRect().top >= innerHeight || i.complete || !i.src)")) break;
-      await sleep(250);
-    }
-    await sleep(300);
-    const shot = await request("/goog/cdp/execute", {
-      cmd: "Page.captureScreenshot", params: { format: "jpeg", quality: 82 },
-    });
-    for (const part of shot.data.match(/.{1,4096}/g)) t.diagnostic("Review-" + label + " " + part);
-  };
-  await emulate(1280, 770, false);
-  await request("/url", { url: base + "/?preview" });
-  await wait("document.querySelectorAll('.champion-card').length > 150");
-  await capture("desktop", ".champion-card img");
-  await emulate(390, 844, true);
-  await capture("phone", ".champion-card img");
-  await click('[data-champion="Camille"]');
-  await wait("$('#pageTitle').textContent === 'Camille'");
-  await capture("detail", "#heroImage, .skin-preview img");
-  await emulate(1280, 780, false);
-  await capture("wide", "#heroImage, .skin-preview img");
 });
