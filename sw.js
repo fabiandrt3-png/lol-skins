@@ -11,10 +11,26 @@ const dataFiles = new Set(["version.json", "data/manual-skins.txt", "data/skin-o
   "data/image-overrides.json", "data/lor-skins.json", "data/skin-lore.json", "data/wild-rift-lore.json",
   "data-loader.js", "catalog-order.js", "lore.js", "editions.js"]);
 
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(name).then(cache => cache.addAll(shell.map(file =>
-    new Request(new URL(file, root), { cache: "reload" })))));
-});
+// Prepare the catalogue on the first visit. Use the same versioned URLs as
+// the page so the browser can reuse already downloaded JSON and modules.
+async function install() {
+  const cache = await caches.open(name);
+  await cache.addAll(shell.map(file => new Request(new URL(file, root), { cache: "reload" })));
+  const manifest = await fetch(new URL("version.json", root), { cache: "no-store" });
+  if (!manifest.ok) throw Error("Catalogue version unavailable");
+  const tag = (await manifest.clone().json()).version || version;
+  await cache.put(new URL("version.json", root), manifest);
+  await Promise.all([...dataFiles].map(async path => {
+    if (path === "version.json" || path.endsWith("lore.json")) return;
+    const url = new URL(path, root);
+    if (!path.endsWith(".txt")) url.searchParams.set("v", tag);
+    const response = await fetch(url);
+    if (!response.ok) throw Error("Catalogue file unavailable: " + path);
+    await cache.put(new URL(path, root), response);
+  }));
+}
+
+self.addEventListener("install", event => event.waitUntil(install()));
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
@@ -35,10 +51,12 @@ self.addEventListener("fetch", event => {
   const member = shell.includes(path + url.search);
   if (!page && !data && !member) return;
   event.respondWith((async () => {
-    const cache = await caches.open(name);
+    let cache;
+    try { cache = await caches.open(name); }
+    catch { return fetch(request); }
     // Each data file gets one slot even when a scheduled sync bumps version.json.
     const key = page ? root.href : data ? new URL(path, root).href : request.url;
-    const existing = await cache.match(key);
+    const existing = await cache.match(key).catch(() => undefined);
     if (member && !page && existing) return existing;
     const tag = url.searchParams.get("v");
     if (data && tag && existing?.url && new URL(existing.url).searchParams.get("v") === tag) return existing;
