@@ -1,439 +1,223 @@
-const APP_ASSET_VERSION = new URL(import.meta.url).searchParams.get("v");
-const dataLoaderUrl = APP_ASSET_VERSION
-  ? `./data-loader.js?v=${encodeURIComponent(APP_ASSET_VERSION)}`
-  : "./data-loader.js";
-const { loadSkinData } = await import(dataLoaderUrl);
-
-const lightbox = document.querySelector("#lightbox");
-const image = document.querySelector("#lightboxImage");
-const title = document.querySelector("#lightboxTitle");
-const DESKTOP_MAX_ZOOM_SCALE = 4;
-
-if (lightbox && image && title) {
-  const fullscreenSources = await loadFullscreenSources();
-  const desktopViewer = setupDesktopViewer(lightbox, image, title);
-  const hdController = setupHdSourceController(lightbox, image, title, fullscreenSources, {
-    beforeSwap: desktopViewer.reset,
-    afterSwap: desktopViewer.reset,
-  });
-
-  const syncSkin = () => {
-    desktopViewer.reset();
-    hdController.sync();
+// One gesture controller for the carousel. The browser handles native pinch zoom.
+// Desktop zoom uses the actual contained bitmap, not the surrounding letterbox.
+export function limits(width, height, naturalWidth, naturalHeight, scale) {
+  const ratio = Math.min(width / naturalWidth, height / naturalHeight);
+  return {
+    x: Math.max(0, (naturalWidth * ratio * scale - width) / 2),
+    y: Math.max(0, (naturalHeight * ratio * scale - height) / 2),
   };
-
-  const observer = new MutationObserver(() => queueMicrotask(syncSkin));
-  observer.observe(lightbox, { attributes: true, attributeFilter: ["hidden", "data-skin-id"] });
-
-  syncSkin();
 }
 
-function setupHdSourceController(lightbox, image, title, fullscreenSources, hooks = {}) {
-  const failedSources = new Set();
-  const preloadCache = new Map();
-  let requestToken = 0;
+export function zoomPoint(offset, pointer, factor, bound) {
+  return Math.max(-bound, Math.min(bound, pointer - (pointer - offset) * factor));
+}
 
-  const preload = (source) => {
-    if (preloadCache.has(source)) return preloadCache.get(source);
+export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, onShare }) {
+  const $ = id => document.getElementById(id);
+  const dialog = $("lightbox");
+  const figure = $("lightboxFigure");
+  const track = $("track");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const nativeZoom = () => (window.visualViewport?.scale || 1) > 1.01;
+  const loreOpen = () => dialog.classList.contains("is-lore-open");
+  let image = $("lightboxImage");
+  let active;
+  let length = 0;
+  let request;
+  let gesture;
+  let timer;
+  let noticeTimer;
+  let scale = 1, x = 0, y = 0;
 
-    const promise = new Promise((resolve) => {
-      const candidate = new Image();
-      candidate.decoding = "async";
-      candidate.loading = "eager";
-      candidate.fetchPriority = "high";
+  function cancelSlide() {
+    clearTimeout(timer);
+    timer = null;
+    gesture = null;
+    track.style.transition = "none";
+    track.style.transform = "";
+  }
 
-      candidate.onload = async () => {
-        try {
-          await candidate.decode();
-        } catch {
-          // onload already confirms the source is usable.
-        }
+  function applyZoom() {
+    const bounds = limits(figure.clientWidth, figure.clientHeight,
+      image.naturalWidth || 1, image.naturalHeight || 1, scale);
+    x = Math.max(-bounds.x, Math.min(x, bounds.x));
+    y = Math.max(-bounds.y, Math.min(y, bounds.y));
+    image.style.transform = scale === 1 ? "" : `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    dialog.dataset.zoomed = String(scale > 1 || nativeZoom());
+    dialog.dataset.desktopZoomed = String(scale > 1);
+    figure.style.touchAction = nativeZoom() ? "auto" : "pinch-zoom";
+  }
 
-        resolve({
-          ok: candidate.naturalWidth > 0 && candidate.naturalHeight > 0,
-          width: candidate.naturalWidth,
-          height: candidate.naturalHeight,
-        });
-      };
+  function resetZoom() {
+    scale = 1;
+    x = y = 0;
+    applyZoom();
+  }
 
-      candidate.onerror = () => resolve({ ok: false, width: 0, height: 0 });
-      candidate.src = source;
+  function zoom(target, px, py) {
+    if (!image.naturalWidth || nativeZoom() || gesture || timer || loreOpen()) return;
+    if (target <= 1.001) return resetZoom();
+    const rect = figure.getBoundingClientRect();
+    const next = Math.min(target, 4);
+    const bounds = limits(rect.width, rect.height, image.naturalWidth, image.naturalHeight, next);
+    x = zoomPoint(x, px - rect.left - rect.width / 2, next / scale, bounds.x);
+    y = zoomPoint(y, py - rect.top - rect.height / 2, next / scale, bounds.y);
+    scale = next;
+    applyZoom();
+  }
+
+  function render(items, index) {
+    request?.abort();
+    request = new AbortController();
+    cancelSlide();
+    resetZoom();
+    $("message").hidden = true;
+    const item = items[index];
+    const { skin } = item;
+    active = skin;
+    length = items.length;
+    dialog.dataset.skinId = skin._id;
+    dialog.dataset.hdState = "loading";
+    $("lightboxTitle").textContent = skin.skin.replace(/\s*\(Wild Rift\)$/i, "");
+    $("lightboxPosition").textContent = `${index + 1} / ${length}   ·   ${item.platforms.join(" + ")}`;
+    for (const id of ["lightboxPrev", "lightboxNext"]) $(id).disabled = length < 2;
+    image.alt = skin.skin;
+    preview(image, skin.imageCandidates, "high");
+    if (length > 1) {
+      preview($("previous"), items[(index + length - 1) % length].skin.imageCandidates, "low");
+      preview($("next"), items[(index + 1) % length].skin.imageCandidates, "low");
+    }
+    if (!dialog.open) dialog.showModal();
+    dialog.dispatchEvent(new CustomEvent("artwork", { detail: skin }));
+    upgrade(image, skin, request.signal, dialog, decoded => {
+      image = decoded;
+      applyZoom();
     });
+  }
 
-    preloadCache.set(source, promise);
-    return promise;
-  };
-
-  const sync = async () => {
-    const token = ++requestToken;
-    if (lightbox.hidden) return;
-
-    const key = lightbox.dataset.skinId;
-    const candidates = unique(fullscreenSources.get(key) || []);
-
-    if (!key || !candidates.length) {
-      lightbox.dataset.hdState = "unavailable";
-      image.removeAttribute("data-hd-source");
-      return;
+  function close() {
+    if (!dialog.open) return;
+    request?.abort();
+    cancelSlide();
+    resetZoom();
+    active = null;
+    dialog.dispatchEvent(new CustomEvent("artwork", { detail: null }));
+    dialog.close();
+    for (const img of track.querySelectorAll("img")) {
+      img.onerror = null;
+      img.removeAttribute("src");
     }
+  }
 
-    const currentSource = image.currentSrc || image.getAttribute("src") || "";
-    if (
-      image.complete
-      && image.naturalWidth > 0
-      && candidates.some((candidate) => sameImageSource(candidate, currentSource))
-    ) {
-      lightbox.dataset.hdState = "ready";
-      return;
-    }
+  function move(direction) {
+    if (!dialog.open || nativeZoom() || loreOpen() || length < 2) return;
+    cancelSlide();
+    onSlide(direction);
+  }
 
-    lightbox.dataset.hdState = "loading";
+  function notify(value) {
+    clearTimeout(noticeTimer);
+    $("message").textContent = value;
+    $("message").hidden = false;
+    noticeTimer = setTimeout(() => { $("message").hidden = true; }, 2300);
+  }
 
-    for (const source of candidates) {
-      if (failedSources.has(source)) continue;
-
-      const loaded = await preload(source);
-      if (token !== requestToken || lightbox.hidden) return;
-      if (lightbox.dataset.skinId !== key) return;
-
-      if (!loaded.ok) {
-        failedSources.add(source);
-        continue;
-      }
-
-      const liveSource = image.currentSrc || image.getAttribute("src") || "";
-      if (sameImageSource(source, liveSource) && image.complete && image.naturalWidth > 0) {
-        lightbox.dataset.hdState = "ready";
-        return;
-      }
-
-      // Reset before changing the bitmap. Default presentation is always CSS
-      // contain; HD loading must never inherit stale zoom geometry.
-      hooks.beforeSwap?.();
-
-      image.loading = "eager";
-      image.fetchPriority = "high";
-      image.dataset.hdSource = source;
-
-      const markReady = () => {
-        image.removeEventListener("load", markReady);
-        if (token !== requestToken || lightbox.hidden) return;
-        if (lightbox.dataset.skinId !== key) return;
-        if (!sameImageSource(image.currentSrc || image.getAttribute("src") || "", source)) return;
-        hooks.afterSwap?.();
-        lightbox.dataset.hdState = "ready";
-      };
-
-      image.addEventListener("load", markReady);
-      image.src = source;
-
-      if (image.complete && image.naturalWidth > 0) queueMicrotask(markReady);
-      return;
-    }
-
-    if (token === requestToken) lightbox.dataset.hdState = "unavailable";
-  };
-
-  return { sync };
-}
-
-function setupDesktopViewer(lightbox, image, title) {
-  const desktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const figure = image.closest(".lightbox-figure");
-  const slide = () => image.parentElement;
-
-  const state = {
-    scale: 1,
-    maxScale: DESKTOP_MAX_ZOOM_SCALE,
-    baseWidth: 0,
-    baseHeight: 0,
-    width: 0,
-    height: 0,
-    left: 0,
-    top: 0,
-    dragging: false,
-    pointerId: null,
-    dragStartX: 0,
-    dragStartY: 0,
-    dragStartLeft: 0,
-    dragStartTop: 0,
-    skinName: title.textContent.trim(),
-  };
-
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const isOpen = () => desktopPointer.matches && !lightbox.hidden;
-
-  const clearImageGeometry = () => {
-    image.style.width = "";
-    image.style.height = "";
-    image.style.maxWidth = "";
-    image.style.maxHeight = "";
-    image.style.position = "";
-    image.style.left = "";
-    image.style.top = "";
-    image.style.transform = "";
-    image.style.transformOrigin = "";
-    image.style.transition = "";
-    image.style.willChange = "";
-    image.style.imageRendering = "";
-    image.style.cursor = "";
-  };
-
-  const reset = () => {
-    state.scale = 1;
-    state.maxScale = DESKTOP_MAX_ZOOM_SCALE;
-    state.baseWidth = 0;
-    state.baseHeight = 0;
-    state.width = 0;
-    state.height = 0;
-    state.left = 0;
-    state.top = 0;
-    state.dragging = false;
-    state.pointerId = null;
-
-    // Set the flag before clearing geometry so CSS contain wins immediately,
-    // even during an asynchronous HD source replacement.
-    lightbox.dataset.desktopZoomed = "false";
-    clearImageGeometry();
-
-    const container = slide();
-    if (container) {
-      container.style.position = "relative";
-      container.style.overflow = "hidden";
-    }
-
-    image.title = isOpen() ? "Wheel or double-click to zoom" : "";
-  };
-
-  const captureContainedGeometry = () => {
-    const container = slide();
-    if (!isOpen() || !container || !image.complete || image.naturalWidth <= 0 || image.naturalHeight <= 0) {
-      return false;
-    }
-
-    const containerRect = container.getBoundingClientRect();
-    const imageRect = image.getBoundingClientRect();
-    if (imageRect.width <= 0 || imageRect.height <= 0 || containerRect.width <= 0 || containerRect.height <= 0) {
-      return false;
-    }
-
-    // Use the browser's actual CSS-contained rectangle as the 1x zoom basis.
-    // This guarantees that zoom starts from the exact fully-visible splash.
-    state.baseWidth = imageRect.width;
-    state.baseHeight = imageRect.height;
-    state.width = imageRect.width;
-    state.height = imageRect.height;
-    state.left = imageRect.left - containerRect.left;
-    state.top = imageRect.top - containerRect.top;
-    state.scale = 1;
-    state.maxScale = DESKTOP_MAX_ZOOM_SCALE;
-    return true;
-  };
-
-  const clampPlacement = () => {
-    const container = slide();
-    if (!container || !state.width || !state.height) return;
-
-    const viewportWidth = container.clientWidth;
-    const viewportHeight = container.clientHeight;
-
-    if (state.width <= viewportWidth) {
-      state.left = (viewportWidth - state.width) / 2;
-    } else {
-      state.left = clamp(state.left, viewportWidth - state.width, 0);
-    }
-
-    if (state.height <= viewportHeight) {
-      state.top = (viewportHeight - state.height) / 2;
-    } else {
-      state.top = clamp(state.top, viewportHeight - state.height, 0);
-    }
-  };
-
-  const renderZoomed = () => {
-    if (!isOpen() || state.scale <= 1.001 || !state.width || !state.height) return;
-
-    clampPlacement();
-    lightbox.dataset.desktopZoomed = "true";
-
-    image.style.position = "absolute";
-    image.style.maxWidth = "none";
-    image.style.maxHeight = "none";
-    image.style.width = `${state.width}px`;
-    image.style.height = `${state.height}px`;
-    image.style.left = `${state.left}px`;
-    image.style.top = `${state.top}px`;
-    image.style.transform = "none";
-    image.style.transformOrigin = "0 0";
-    image.style.transition = "none";
-    image.style.willChange = state.dragging ? "left, top" : "auto";
-    image.style.imageRendering = "auto";
-    image.style.cursor = state.dragging ? "grabbing" : "grab";
-    image.title = "Wheel: zoom under cursor · drag: pan · double-click: reset";
-  };
-
-  const zoomAt = (nextScale, clientX, clientY) => {
-    if (!isOpen()) return;
-
-    const targetScale = clamp(nextScale, 1, state.maxScale);
-    if (targetScale <= 1.001) {
-      reset();
-      return;
-    }
-
-    if (state.scale <= 1.001 || !state.baseWidth || !state.baseHeight) {
-      if (!captureContainedGeometry()) return;
-    }
-
-    const container = slide();
-    if (!container) return;
-
-    const containerRect = container.getBoundingClientRect();
-    const pointerX = clientX - containerRect.left;
-    const pointerY = clientY - containerRect.top;
-
-    const currentWidth = state.width || state.baseWidth;
-    const currentHeight = state.height || state.baseHeight;
-    const currentLeft = state.left;
-    const currentTop = state.top;
-
-    const anchorX = clamp(pointerX, currentLeft, currentLeft + currentWidth);
-    const anchorY = clamp(pointerY, currentTop, currentTop + currentHeight);
-    const localX = currentWidth ? (anchorX - currentLeft) / currentWidth : 0.5;
-    const localY = currentHeight ? (anchorY - currentTop) / currentHeight : 0.5;
-
-    state.scale = targetScale;
-    state.width = state.baseWidth * state.scale;
-    state.height = state.baseHeight * state.scale;
-    state.left = anchorX - localX * state.width;
-    state.top = anchorY - localY * state.height;
-    renderZoomed();
-  };
-
-  figure?.addEventListener("wheel", (event) => {
-    if (!isOpen()) return;
+  $("lightboxClose").onclick = onClose;
+  $("lightboxPrev").onclick = () => move(-1);
+  $("lightboxNext").onclick = () => move(1);
+  $("lightboxFavorite").onclick = () => onFavorite(active._id);
+  $("share").onclick = () => onShare(active, notify);
+  dialog.addEventListener("cancel", event => {
     event.preventDefault();
+    if (loreOpen()) $("lightboxLore").click();
+    else if (scale > 1) resetZoom();
+    else onClose();
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || loreOpen()) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }
+    if (["+", "=", "-", "0"].includes(event.key)) {
+      const rect = figure.getBoundingClientRect();
+      event.preventDefault();
+      zoom(event.key === "0" ? 1 : scale * (event.key === "-" ? 0.8 : 1.25),
+        rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+  });
 
-    if (state.scale <= 1.001 && !captureContainedGeometry()) return;
-    const factor = Math.exp(-event.deltaY * 0.0015);
-    zoomAt(state.scale * factor, event.clientX, event.clientY);
+  figure.addEventListener("wheel", event => {
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const pixels = event.deltaY * (event.deltaMode ? 16 : 1);
+    zoom(scale * Math.exp(-pixels * 0.0015), event.clientX, event.clientY);
   }, { passive: false });
-
-  image.addEventListener("dblclick", (event) => {
-    if (!isOpen()) return;
+  figure.addEventListener("dblclick", event => {
+    if (nativeZoom()) return;
     event.preventDefault();
+    zoom(scale > 1 ? 1 : 2, event.clientX, event.clientY);
+  });
 
-    if (state.scale > 1.001) {
-      reset();
+  function translate(dx) {
+    track.style.transform = `translate3d(calc(-100% + ${dx}px), 0, 0)`;
+  }
+
+  figure.addEventListener("pointerdown", event => {
+    if (!event.isPrimary) return cancelSlide();
+    if (event.button !== 0 || nativeZoom() || timer || loreOpen()) return;
+    if (length < 2 && scale === 1) return;
+    figure.setPointerCapture(event.pointerId);
+    gesture = { id: event.pointerId, startX: event.clientX, startY: event.clientY,
+      x, y, start: performance.now(), horizontal: false };
+  });
+  figure.addEventListener("pointermove", event => {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const dx = event.clientX - gesture.startX;
+    const dy = event.clientY - gesture.startY;
+    if (scale > 1) {
+      x = gesture.x + dx;
+      y = gesture.y + dy;
+      applyZoom();
       return;
     }
-
-    if (!captureContainedGeometry()) return;
-    zoomAt(Math.min(2, state.maxScale), event.clientX, event.clientY);
-  });
-
-  image.addEventListener("pointerdown", (event) => {
-    if (!isOpen() || event.pointerType !== "mouse" || state.scale <= 1.001) return;
-    event.preventDefault();
-
-    state.dragging = true;
-    state.pointerId = event.pointerId;
-    state.dragStartX = event.clientX;
-    state.dragStartY = event.clientY;
-    state.dragStartLeft = state.left;
-    state.dragStartTop = state.top;
-    image.setPointerCapture?.(event.pointerId);
-    renderZoomed();
-  });
-
-  image.addEventListener("pointermove", (event) => {
-    if (!state.dragging || event.pointerId !== state.pointerId) return;
-
-    state.left = state.dragStartLeft + event.clientX - state.dragStartX;
-    state.top = state.dragStartTop + event.clientY - state.dragStartY;
-    renderZoomed();
-  });
-
-  const stopDragging = (event) => {
-    if (!state.dragging || (event?.pointerId != null && event.pointerId !== state.pointerId)) return;
-
-    const pointerId = state.pointerId;
-    state.dragging = false;
-    state.pointerId = null;
-
-    if (event?.type !== "lostpointercapture" && pointerId != null && image.hasPointerCapture?.(pointerId)) {
-      image.releasePointerCapture(pointerId);
+    if (!gesture.horizontal) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) return cancelSlide();
+      gesture.horizontal = true;
     }
-    renderZoomed();
-  };
-
-  image.addEventListener("pointerup", stopDragging);
-  image.addEventListener("pointercancel", stopDragging);
-  image.addEventListener("lostpointercapture", stopDragging);
-
-  // Any bitmap replacement (standard -> HD, fallback, skin change) returns to
-  // the canonical fully-visible state. No image load is allowed to preserve or
-  // recalculate a zoom automatically.
-  image.addEventListener("load", reset);
-
-  lightbox.addEventListener("click", (event) => {
-    if (event.target.closest(".lightbox-nav")) reset();
-  }, { capture: true });
-
-  document.addEventListener("keydown", (event) => {
-    if (!lightbox.hidden && (event.key === "ArrowLeft" || event.key === "ArrowRight")) reset();
-  }, { capture: true });
-
-  const stateObserver = new MutationObserver(() => {
-    const skinName = title.textContent.trim();
-    if (lightbox.hidden || skinName !== state.skinName) {
-      state.skinName = skinName;
-      reset();
-    }
+    translate(dx);
   });
-  stateObserver.observe(lightbox, { attributes: true, attributeFilter: ["hidden"] });
-  stateObserver.observe(title, { childList: true, subtree: true, characterData: true });
 
-  window.addEventListener("resize", reset, { passive: true });
-  desktopPointer.addEventListener?.("change", reset);
-
-  reset();
-  return { reset };
-}
-
-async function loadFullscreenSources() {
-  try {
-    const skins = await loadSkinData();
-    const sources = new Map();
-
-    for (const skin of skins) {
-      const candidates = unique(skin?.highResImageCandidates || []);
-      if (!candidates.length) continue;
-      sources.set(skin._id, candidates);
-    }
-
-    return sources;
-  } catch (error) {
-    console.warn("Fullscreen HD sources unavailable; using standard splash arts.", error);
-    return new Map();
-  }
-}
-
-function sameImageSource(left, right) {
-  if (!left || !right) return false;
-
-  try {
-    const normalize = (value) => {
-      const url = new URL(value, location.href);
-      url.hash = "";
-      return url.href;
+  function endGesture(event) {
+    if (gesture?.id !== event.pointerId) return;
+    const drag = gesture;
+    gesture = null;
+    if (!drag.horizontal || scale > 1 || nativeZoom()) return cancelSlide();
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    const fast = Math.abs(dx) / Math.max(1, performance.now() - drag.start) >= 0.45;
+    const threshold = fast ? 28 : Math.min(90, Math.max(48, figure.clientWidth * 0.16));
+    const turn = event.type === "pointerup" && Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.15;
+    const direction = dx < 0 ? 1 : -1;
+    const finish = () => {
+      cancelSlide();
+      if (turn) move(direction);
     };
-    return normalize(left) === normalize(right);
-  } catch {
-    return String(left) === String(right);
+    if (reduced.matches) return finish();
+    track.style.transition = "transform 190ms cubic-bezier(.2,.7,.25,1)";
+    translate(turn ? -direction * figure.clientWidth : 0);
+    timer = setTimeout(finish, 200);
   }
-}
-
-function unique(values) {
-  return [...new Set((values || []).filter(Boolean))];
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    figure.addEventListener(type, endGesture);
+  }
+  const resize = () => {
+    if (!dialog.open) return;
+    cancelSlide();
+    applyZoom();
+  };
+  window.visualViewport?.addEventListener("resize", resize);
+  window.addEventListener("resize", resize);
+  return { render, close };
 }

@@ -3,216 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Explore League of Legends, Wild Rift, and Legends of Runeterra champions and skins.">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="theme-color" content="#f5f5f8" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Browse League of Legends, Wild Rift and Legends of Runeterra splash art by champion. Search, save and share your favorite skins.">
   <title>LoL Skins</title>
   <link rel="preconnect" href="https://wiki.leagueoflegends.com">
-  <link rel="preconnect" href="https://game.gtimg.cn">
-  <link rel="preconnect" href="https://dd.b.pvp.net">
-  <link id="appStyles" rel="stylesheet" href="styles.css?v=20260917-1">
-  <link id="loreStyles" rel="stylesheet" href="lore.css?v=20260917-1">
-  <style>
-    body:not(.is-champion-view) #sectionKicker,
-    body:not(.is-champion-view) #resultCount,
-    body:not(.is-champion-view) .champion-info > span,
-    body:not(.is-champion-view) .champion-info > small,
-    body:not(.is-champion-view) #hero {
-      display: none !important;
-    }
-
-    body:not(.is-champion-view) .controls {
-      padding-top: max(clamp(18px, 2.5vw, 28px), env(safe-area-inset-top));
-    }
-
-    /* Card previews fill their 16:9 frame. Fullscreen keeps its own contain
-       rule so the complete splash art remains visible. */
-    .skin-preview img {
-      object-fit: cover;
-    }
-
-    /* The fullscreen toolbar stays available when the splash is first opened.
-       It only disappears while an actual desktop/mobile zoom is active. */
-    .lightbox-toolbar {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-      transition: opacity .16s ease, visibility .16s ease, transform .16s ease;
-    }
-
-    .lightbox[data-zoomed="true"] .lightbox-toolbar {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(-8px);
-    }
-
-    /* Arcane Iron Will uses Riot's shared Arcane group splash. Keep the full
-       artwork in fullscreen while centering Ambessa in her card on all screens. */
-    .skin-preview img[alt="Arcane Iron Will Ambessa"] {
-      object-position: 82% center;
-    }
-
-    /* The carousel track is 300% wide. Override the figure grid centering so
-       the middle slide is truly aligned with the viewport instead of the next one. */
-    .lightbox-figure > div {
-      justify-self: start;
-      align-self: stretch;
-    }
-  </style>
+  <link rel="preconnect" href="https://imgur.com">
+  <link rel="stylesheet" href="styles.css?v=20261222-1">
+  <link rel="stylesheet" href="lore.css?v=20261222-1">
+  <link rel="modulepreload" href="app.js?v=20261222-1">
 </head>
 <body>
-  <div class="app-shell">
-    <button class="back-button" id="backButton" type="button" aria-label="Back to champions" hidden>
-      <span aria-hidden="true">←</span>
-    </button>
-
-    <main>
-      <section class="hero" id="hero">
-        <div class="hero-backdrop" id="heroBackdrop" aria-hidden="true"></div>
-        <div class="hero-overlay" aria-hidden="true"></div>
-        <div class="hero-content">
-          <h1 id="pageTitle"></h1>
-        </div>
-      </section>
-
-      <section class="controls" aria-label="Search and filters">
-        <label class="search-box" for="searchInput">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="m21 21-4.35-4.35m2.35-5.65A8 8 0 1 1 3 11a8 8 0 0 1 16 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search for a champion…">
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6C8.7 18 2 13.8 2 8.5 2 3 8.6 1.4 12 6c3.4-4.6 10-3 10 2.5 0 5.3-6.7 9.5-10 12.1Z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M3 6h12M3 11h8M3 16h4M17 10v11m-4-4 4 4 4-4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13.8 4-4m-5.8.4 4.7-4.7a4 4 0 1 1 5.6 5.6l-3 3m.3-.3-4.7 4.7a4 4 0 1 1-5.6-5.6l3-3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6v14C9 17.5 6 17.5 2 18V4c4-.5 7-.5 10 2 3-2.5 6-2.5 10-2v14c-4-.5-7-.5-10 2"/></symbol>
+  </svg>
+  <main>
+    <div id="hero" hidden>
+      <img id="heroImage" alt="" decoding="async">
+      <button id="backButton" class="round" type="button" aria-label="Go back"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h1 id="pageTitle" tabindex="-1"></h1>
+    </div>
+    <div class="workspace">
+      <div class="controls">
+        <h1 id="sectionTitle" tabindex="-1">Champions</h1>
+        <label class="search-box">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" enterkeyhint="search" spellcheck="false" autocomplete="off"
+            placeholder="Search champions or skins" aria-label="Search champions or skins" aria-keyshortcuts="/">
           <kbd aria-hidden="true">/</kbd>
         </label>
-
-        <div class="filter-row" id="filterRow" aria-label="Filters" hidden>
-          <button class="filter-chip is-active" type="button" data-filter="all">All</button>
-          <button class="filter-chip" type="button" data-filter="pc">PC</button>
-          <button class="filter-chip" type="button" data-filter="wild-rift">Wild Rift</button>
-          <button class="filter-chip" type="button" data-filter="lor">Legends of Runeterra</button>
-          <button class="filter-chip" type="button" data-filter="prestige">Prestige / Mythic</button>
-          <button class="filter-chip" type="button" data-filter="chroma">Chromas</button>
-          <button class="filter-chip" type="button" data-filter="favorites">♥ Favorites</button>
+        <nav id="views" aria-label="Gallery">
+          <a href="#" data-view="champions" title="Champions" aria-label="Champions" aria-current="page"><svg aria-hidden="true"><use href="#i-grid"/></svg></a>
+          <a href="#view=skins" data-view="skins" title="All skins" aria-label="All skins"><svg aria-hidden="true"><use href="#i-gallery"/></svg></a>
+          <a href="#view=favorites" data-view="favorites" title="Favorites" aria-label="Favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></a>
+        </nav>
+      </div>
+      <div id="alphabet" role="group" aria-label="Filter by first letter" hidden></div>
+      <div id="filterRow" hidden>
+        <div class="filters" role="group" aria-label="Filter skins">
+          <button data-filter="all">All</button>
+          <button data-filter="pc">PC</button>
+          <button data-filter="wild-rift">Wild Rift</button>
+          <button data-filter="lor" title="Legends of Runeterra">LoR</button>
+          <button data-filter="special">Prestige / Mythic</button>
+          <button data-filter="chroma">Chromas</button>
+          <button data-filter="favorites" aria-label="Favorites" title="Favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
         </div>
-      </section>
-
-      <section class="content-section" aria-live="polite">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker" id="sectionKicker" hidden>Collection</p>
-            <h2 id="sectionTitle">Champions</h2>
-          </div>
-          <p class="result-count" id="resultCount" hidden></p>
-        </div>
-
-        <div class="loading-state" id="loadingState">
-          <span class="spinner" aria-hidden="true"></span>
-          <p>Loading collection…</p>
-        </div>
-
-        <div class="empty-state" id="emptyState" hidden>
-          <span aria-hidden="true">⌕</span>
-          <h3>No results</h3>
-          <p>Try another search or remove a filter.</p>
-        </div>
-
-        <div class="card-grid" id="cardGrid" hidden></div>
-      </section>
-    </main>
-  </div>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Skin preview" hidden>
-    <button class="lightbox-backdrop" type="button" data-close-lightbox aria-label="Close preview"></button>
+      </div>
+      <p id="resultCount" class="visually-hidden" role="status"></p>
+      <p id="loadingState" role="status">Loading gallery…</p>
+      <div id="emptyState" hidden>
+        <h2>No results</h2>
+        <p>Try a different name or clear the filters.</p>
+        <button id="reset" type="button">Clear filters</button>
+      </div>
+      <div class="champion-grid" id="champions"></div>
+      <div id="skinHeading" hidden>
+        <h2>Skins</h2><span id="count"></span>
+        <label class="sort"><svg aria-hidden="true"><use href="#i-order"/></svg>
+          <select id="sort" aria-label="Sort skins">
+            <option value="collection">Collection order</option>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="skin-grid" id="cardGrid"></div>
+      <button id="more" type="button" hidden>Show more</button>
+    </div>
+  </main>
+  <template id="championTemplate">
+    <a class="champion-card"><img width="64" height="64" alt="" decoding="async"><strong></strong><svg aria-hidden="true"><use href="#i-right"/></svg></a>
+  </template>
+  <template id="skinTemplate">
+    <article class="skin-card">
+      <button class="skin-preview"><img alt="" decoding="async"></button>
+      <div class="skin-meta">
+        <div><h3></h3><div class="badges"></div></div>
+        <button class="favorite-button round"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+      </div>
+    </article>
+  </template>
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lightboxTitle">
     <div class="lightbox-toolbar">
-      <div class="lightbox-caption">
+      <div class="caption">
         <span id="lightboxPosition"></span>
         <strong id="lightboxTitle"></strong>
       </div>
-      <div class="lightbox-actions">
-        <button class="icon-button lore-button" id="lightboxLore" type="button" aria-label="Loading lore" aria-controls="lorePanel" aria-expanded="false" disabled>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="M12 6.5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M3.5 18.5V4.75A2.75 2.75 0 0 1 6.25 2H9a3 3 0 0 1 3 3v15.5a3.5 3.5 0 0 0-3.5-3.5H5a1.5 1.5 0 0 0-1.5 1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M20.5 18.5V4.75A2.75 2.75 0 0 0 17.75 2H15a3 3 0 0 0-3 3v15.5a3.5 3.5 0 0 1 3.5-3.5H19a1.5 1.5 0 0 1 1.5 1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <button class="icon-button" id="lightboxFavorite" type="button" aria-label="Add to favorites">♡</button>
-        <button class="icon-button" id="lightboxClose" type="button" data-close-lightbox aria-label="Close">×</button>
-      </div>
+      <button id="lightboxLore" class="round lore-button" aria-label="Loading lore" aria-controls="lorePanel" aria-expanded="false" disabled><svg aria-hidden="true"><use href="#i-book"/></svg></button>
+      <button id="share" class="round" aria-label="Copy link to skin" title="Copy link to skin"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
+      <button id="lightboxFavorite" class="round" aria-label="Add to favorites"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+      <button id="lightboxClose" class="round" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
-    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous skin">‹</button>
-    <figure class="lightbox-figure" id="lightboxFigure">
-      <img id="lightboxImage" alt="" decoding="async">
+    <figure id="lightboxFigure" class="lightbox-figure">
+      <div id="track">
+        <div><img id="previous" alt="" draggable="false"></div>
+        <div><img id="lightboxImage" alt="" draggable="false"></div>
+        <div><img id="next" alt="" draggable="false"></div>
+      </div>
     </figure>
-    <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Next skin">›</button>
-  </div>
-
-  <noscript>This application requires JavaScript to display skins.</noscript>
-
-  <script>
-    (() => {
-      const lightbox = document.querySelector("#lightbox");
-      if (!lightbox) return;
-
-      const syncZoomChrome = () => {
-        const mobileZoomed = (window.visualViewport?.scale ?? 1) > 1.01;
-        const desktopZoomed = lightbox.dataset.desktopZoomed === "true";
-        lightbox.dataset.zoomed = mobileZoomed || desktopZoomed ? "true" : "false";
-      };
-
-      window.visualViewport?.addEventListener("resize", syncZoomChrome, { passive: true });
-      window.addEventListener("resize", syncZoomChrome, { passive: true });
-
-      const observer = new MutationObserver(syncZoomChrome);
-      observer.observe(lightbox, {
-        attributes: true,
-        attributeFilter: ["data-desktop-zoomed", "hidden"],
-      });
-
-      syncZoomChrome();
-    })();
-  </script>
-
+    <button class="lightbox-nav round" id="lightboxPrev" aria-label="Previous skin"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+    <button class="lightbox-nav round" id="lightboxNext" aria-label="Next skin"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+    <output id="message" hidden></output>
+  </dialog>
+  <noscript>Enable JavaScript to display the gallery.</noscript>
   <script type="module">
-    const fallbackVersion = "20260917-1";
-    let version = fallbackVersion;
-
     try {
-      const response = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
-      if (response.ok) {
-        const payload = await response.json();
-        if (typeof payload?.version === "string" && payload.version) version = payload.version;
-      }
+      await import("./app.js?v=20261222-1");
     } catch (error) {
-      console.warn("Remote version unavailable; using the bundled version.", error);
-    }
-
-    const stylesheet = document.querySelector("#appStyles");
-    if (stylesheet) stylesheet.href = `styles.css?v=${encodeURIComponent(version)}`;
-    const loreStylesheet = document.querySelector("#loreStyles");
-    if (loreStylesheet) loreStylesheet.href = `lore.css?v=${encodeURIComponent(version)}`;
-
-    await import(`./app.js?v=${encodeURIComponent(version)}`);
-
-    try {
-      await import(`./english-ui.js?v=${encodeURIComponent(version)}`);
-    } catch (error) {
-      console.warn("English UI helper unavailable.", error);
-    }
-
-    try {
-      await import(`./lore.js?v=${encodeURIComponent(version)}`);
-    } catch (error) {
-      console.warn("Lore module unavailable.", error);
-    }
-
-    try {
-      await import(`./lightbox-hd.js?v=${encodeURIComponent(version)}`);
-    } catch (error) {
-      console.warn("Fullscreen HD module unavailable; using standard splash arts.", error);
+      console.error(error);
+      const status = document.getElementById("loadingState");
+      status.hidden = false;
+      status.textContent = "Could not start the gallery. ";
+      const retry = document.createElement("button");
+      retry.textContent = "Reload";
+      retry.onclick = () => location.reload();
+      status.append(retry);
     }
   </script>
 </body>

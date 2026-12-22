@@ -116,3 +116,28 @@ test("a failed catalog request can be retried without reloading the module", asy
   assert.equal(result.length, 1);
   assert.equal(loader.requests.filter(({ url }) => url.startsWith("data/image-overrides")).length, 2);
 });
+
+test("resolution upgrades cannot replace a named Wiki file with another edition", async t => {
+  const wiki = "https://wiki.leagueoflegends.com/en-us/images/";
+  const original = wiki + "Akali_TrueDamageSkin_HD.jpg";
+  const other = wiki + "Akali_TrueDamageKnowMyNameSkin_HD.jpg";
+  const loader = await setup(t, {
+    catalog: [
+      { id: "original", champ: "Akali", skin: "True Damage Akali", image: original, sourceKind: "legacy" },
+      { id: "variant", champ: "Akali", skin: "True Damage Know My Name Akali", image: other },
+    ],
+    entries: { original: { url: other, fallbacks: [
+      wiki + "Akali_TrueDamageSkin_old.jpg", wiki + "Akali_TrueDamageSkin_TFT.png", original,
+      "https://images.example/matching.jpg",
+    ] } },
+  });
+  const result = await loader.loadSkinData();
+  const base = result.find(item => item._id === "original");
+  assert.ok(base.imageCandidates.includes("https://images.example/matching.jpg"));
+  assert.ok(base.highResImageCandidates.includes(original));
+  for (const url of [...base.imageCandidates, ...base.highResImageCandidates]) {
+    assert.doesNotMatch(url, /KnowMyName|_old|_TFT/);
+  }
+  assert.ok(result.find(item => item._id === "variant").imageCandidates.includes(other));
+  loader.assertUnchanged();
+});
