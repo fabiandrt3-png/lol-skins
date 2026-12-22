@@ -26,20 +26,10 @@
   cursor: default;
 }
 
-.lightbox.is-lore-open .lightbox-figure {
-  filter: blur(10px) brightness(.42) saturate(.72);
-  transform: scale(1.015);
-  transition: filter .24s ease, transform .24s ease;
-}
-
 .lightbox.is-lore-open .lightbox-nav {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-.lightbox.is-lore-open .lightbox-toolbar {
-  z-index: 5;
 }
 
 .lore-panel {
@@ -150,13 +140,8 @@
     -webkit-backdrop-filter: blur(14px) saturate(.78);
   }
 
-  .lightbox.is-lore-open .lightbox-figure {
-    filter: blur(9px) brightness(.38) saturate(.68);
-    transform: scale(1.025);
-  }
-
   .lore-panel {
-    top: calc(env(safe-area-inset-top) + 64px);
+    top: calc(env(safe-area-inset-top) + 68px);
     bottom: auto;
     width: calc(100vw - 16px);
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 76px);
@@ -188,72 +173,7 @@
 }
 
 @media (max-width: 390px) {
-  .lightbox-caption strong {
-    max-width: 38vw;
-  }
-
   .lore-panel {
     padding-inline: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lightbox.is-lore-open .lightbox-figure {
-    transition: none;
-  }
-}
-
-/* The artwork viewport starts below the toolbar instead of being centered
-   behind it. !important intentionally wins over the desktop zoom controller's
-   inline viewport dimensions while keeping the image/zoom logic untouched. */
-.lightbox {
-  --lightbox-art-top: calc(max(14px, env(safe-area-inset-top)) + 66px);
-  --lightbox-art-bottom: max(12px, env(safe-area-inset-bottom));
-}
-
-.lightbox-figure {
-  position: absolute !important;
-  top: var(--lightbox-art-top) !important;
-  right: max(12px, env(safe-area-inset-right)) !important;
-  bottom: var(--lightbox-art-bottom) !important;
-  left: max(12px, env(safe-area-inset-left)) !important;
-  width: auto !important;
-  height: auto !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-}
-
-.lightbox-nav {
-  top: calc(var(--lightbox-art-top) + (100dvh - var(--lightbox-art-top) - var(--lightbox-art-bottom)) / 2);
-}
-
-/* At the default zoom level every splash art must remain fully visible.
-   Desktop zoom code writes inline geometry, so these rules deliberately win
-   until the user actually zooms in. */
-.lightbox:not([data-desktop-zoomed="true"]) .lightbox-figure img {
-  position: static !important;
-  width: auto !important;
-  height: auto !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  transform: none !important;
-}
-
-@media (max-width: 720px) {
-  .lightbox {
-    --lightbox-art-top: calc(env(safe-area-inset-top) + 64px);
-    --lightbox-art-bottom: max(12px, env(safe-area-inset-bottom));
-  }
-
-  .lightbox-figure {
-    right: 0 !important;
-    left: 0 !important;
-  }
-
-  .lightbox-nav {
-    top: auto;
   }
 }

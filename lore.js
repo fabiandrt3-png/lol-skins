@@ -12,7 +12,7 @@ if (lightbox && loreButton && lightboxTitle) {
   setupLorePanel(lightbox, loreButton, lightboxTitle);
 }
 
-async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
+function setupLorePanel(lightbox, loreButton, lightboxTitle) {
   // Keep the control visible in the fullscreen toolbar at all times. It is
   // temporarily disabled only while lore data is loading or truly unavailable.
   loreButton.hidden = false;
@@ -22,6 +22,7 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
 
   const scrim = document.createElement("button");
   scrim.type = "button";
+  scrim.tabIndex = -1;
   scrim.className = "lore-scrim";
   scrim.hidden = true;
   scrim.setAttribute("aria-label", "Close lore");
@@ -31,7 +32,7 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
   panel.id = "lorePanel";
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-modal", "false");
+  panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-labelledby", "lorePanelTitle");
   panel.innerHTML = `
     <div class="lore-panel-handle" aria-hidden="true"></div>
@@ -59,10 +60,14 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
   let currentLore = null;
   let syncToken = 0;
 
-  const currentChampion = () => {
-    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
-    return params.get("champion") || "";
-  };
+  let localData;
+  function loadMetadata() {
+    localData ??= Promise.all([
+      loadLocalEntries(LORE_METADATA_SOURCE, "Lore metadata"),
+      loadLocalEntries(WILD_RIFT_LORE_SOURCE, "Wild Rift lore"),
+    ]);
+    return localData;
+  }
 
   const metadataFor = (championName, skinName) => metadataEntries.find((entry) =>
     normalizeKey(entry?.champion) === normalizeKey(championName)
@@ -176,6 +181,7 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
   const closeLore = ({ restoreFocus = true } = {}) => {
     if (!lightbox.classList.contains("is-lore-open")) return;
     lightbox.classList.remove("is-lore-open");
+    for (const element of lightbox.children) element.inert = false;
     panel.hidden = true;
     scrim.hidden = true;
     loreButton.setAttribute("aria-expanded", "false");
@@ -187,43 +193,36 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
     renderLore(currentLore);
     scrim.hidden = false;
     panel.hidden = false;
+    panel.scrollTop = 0;
+    for (const element of lightbox.children) element.inert = element !== panel && element !== scrim;
     lightbox.classList.add("is-lore-open");
     loreButton.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => closeButton?.focus({ preventScroll: true }));
   };
 
-  const sync = async () => {
+  const sync = async (skin) => {
     const token = ++syncToken;
+    closeLore({ restoreFocus: false });
     currentLore = null;
-    loreButton.hidden = false;
     loreButton.disabled = true;
-    loreButton.classList.add("is-loading-lore");
-    loreButton.setAttribute("aria-label", "Loading lore");
     loreButton.title = "Loading lore";
+    loreButton.setAttribute("aria-label", loreButton.title);
+    if (!skin) return;
 
-    if (lightbox.hidden) {
-      closeLore({ restoreFocus: false });
-      return;
+    // Never infer the platform or champion from a translated title or URL.
+    // The global gallery and favorites can span multiple champions.
+    let lore = null;
+    if (skin.type !== "Legends of Runeterra") {
+      [metadataEntries, wildRiftLoreEntries] = await loadMetadata();
+      if (token !== syncToken) return;
+      const clean = stripPlatformSuffix(skin.skin);
+      lore = await resolveOfficialLore(skin.champ, skin.type === "Wild Rift" ? clean + " (Wild Rift)" : clean);
     }
-
-    const championName = currentChampion();
-    const displayedSkinName = lightboxTitle.textContent.trim();
-    const lore = await resolveOfficialLore(championName, displayedSkinName);
-    if (token !== syncToken || lightbox.hidden) return;
-    if (displayedSkinName !== lightboxTitle.textContent.trim()) return;
-
+    if (token !== syncToken || !lightbox.open) return;
     currentLore = lore;
-    const available = Boolean(lore?.text);
-    loreButton.hidden = false;
-    loreButton.disabled = !available;
-    loreButton.classList.remove("is-loading-lore");
-    loreButton.setAttribute("aria-label", available ? `View ${displayedSkinName} lore` : "Lore unavailable");
-    loreButton.title = available ? "View lore" : "Lore unavailable";
-
-    if (lightbox.classList.contains("is-lore-open")) {
-      if (!available) closeLore({ restoreFocus: false });
-      else renderLore(lore);
-    }
+    loreButton.disabled = !lore;
+    loreButton.title = lore ? "View lore" : "Lore unavailable";
+    loreButton.setAttribute("aria-label", loreButton.title);
   };
 
   loreButton.addEventListener("click", (event) => {
@@ -242,29 +241,12 @@ async function setupLorePanel(lightbox, loreButton, lightboxTitle) {
     closeLore();
   }, { capture: true });
 
-  const observer = new MutationObserver(() => queueMicrotask(sync));
-  observer.observe(lightboxTitle, { childList: true, subtree: true, characterData: true });
-  observer.observe(lightbox, { attributes: true, attributeFilter: ["hidden"] });
-  window.addEventListener("hashchange", () => queueMicrotask(sync));
-
-  // Register the UI first, then load local lore in parallel. Once the files are
-  // ready, resync the current skin so opening fullscreen during deployment or a
-  // slow network can no longer leave the button permanently hidden.
-  Promise.all([
-    loadLocalEntries(LORE_METADATA_SOURCE, "Lore metadata").then((entries) => {
-      metadataEntries = entries;
-    }),
-    loadLocalEntries(WILD_RIFT_LORE_SOURCE, "Wild Rift lore").then((entries) => {
-      wildRiftLoreEntries = entries;
-    }),
-  ]).finally(() => queueMicrotask(sync));
-
-  sync();
+  lightbox.addEventListener("artwork", event => sync(event.detail));
 }
 
 async function loadLocalEntries(source, label) {
   try {
-    const response = await fetch(versionedAsset(source), { cache: "no-store" });
+    const response = await fetch(versionedAsset(source), { cache: "default" });
     if (!response.ok) throw new Error(`${label} unavailable (${response.status})`);
     const payload = await response.json();
     return Array.isArray(payload?.entries) ? payload.entries : [];

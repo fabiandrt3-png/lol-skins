@@ -1,0 +1,181 @@
+// Real browser, real repository catalogue. The test server substitutes only
+// remote bitmaps and lore so CI is independent of third-party availability.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFile } from "node:fs/promises";
+import http from "node:http";
+import { spawn, spawnSync } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+
+function fixtures() {
+  const descriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    ...descriptor,
+    set(value) {
+      if (/^https:/.test(value)) {
+        this.dataset.original = value;
+        value = this.fetchPriority === "high" && !this.isConnected ? "/hd.svg" : "/card.svg";
+      }
+      descriptor.set.call(this, value);
+    },
+  });
+  const originalFetch = window.fetch;
+  window.fetch = (url, ...args) => {
+    if (!String(url).startsWith("https:")) return originalFetch(url, ...args);
+    const data = url.endsWith("champion-summary.json") ? [{ name: "Camille", id: 164 }] : { shortBio: "Test lore" };
+    return Promise.resolve(Response.json(data));
+  };
+  if (!localStorage.getItem("lol-skins:favorites:v2")) {
+    localStorage.setItem("lol-skins:favorites:v2", '["camille::classic-camille::wild-rift"]');
+  }
+}
+
+async function serve(req, res) {
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  if (pathname === "/card.svg" || pathname === "/hd.svg") {
+    const hd = pathname === "/hd.svg";
+    if (hd) await sleep(220);
+    res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" });
+    return res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="${hd ? 3200 : 800}" height="${hd ? 1800 : 450}"><rect width="100%" height="100%" fill="steelblue"/></svg>`);
+  }
+  if (pathname !== "/" && !/^\/(?:[a-z-]+\.(?:js|css)|version\.json|data\/[a-z-]+\.(?:json|txt))$/.test(pathname)) {
+    res.writeHead(404);
+    return res.end();
+  }
+  const file = pathname === "/" ? "/index.html" : pathname;
+  let content = await readFile(new URL(".." + file, import.meta.url), "utf8");
+  if (file === "/index.html") {
+    content = content.replace(/<link rel="preconnect".*>/g, "")
+      .replace("<head>", `<head><script>(${fixtures.toString()})();</script>`);
+  }
+  const type = { js: "text/javascript", css: "text/css", html: "text/html", json: "application/json" };
+  res.writeHead(200, { "Content-Type": (type[file.split(".").pop()] || "text/plain") + ";charset=utf-8" });
+  res.end(content);
+}
+
+async function listen(server) {
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+async function until(fn, description) {
+  for (let i = 0; i < 100; i++) {
+    if (await fn()) return;
+    await sleep(75);
+  }
+  assert.fail("Timed out waiting for " + description);
+}
+
+test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
+  const binary = process.env.CHROMEDRIVER || "chromedriver";
+  if (spawnSync(binary, ["--version"]).status !== 0) {
+    return t.skip("ChromeDriver not installed");
+  }
+  const server = http.createServer((req, res) => serve(req, res).catch(() => {
+    res.writeHead(500);
+    res.end();
+  }));
+  const base = await listen(server);
+  t.after(() => server.close());
+  const placeholder = http.createServer();
+  const endpoint = await listen(placeholder);
+  await new Promise(resolve => placeholder.close(resolve));
+  const processDriver = spawn(binary, ["--port=" + new URL(endpoint).port], { stdio: "ignore" });
+  let session = "";
+  async function request(path, data, method = data ? "POST" : "GET") {
+    const response = await fetch(endpoint + session + path, {
+      method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+    });
+    const { value } = await response.json();
+    if (!response.ok) throw new Error(value.message);
+    return value;
+  }
+  t.after(async () => {
+    try { if (session) await request("", undefined, "DELETE"); }
+    finally { processDriver.kill(); }
+  });
+  await until(() => request("/status").catch(() => false), "ChromeDriver");
+  const { sessionId } = await request("/session", { capabilities: { alwaysMatch: {
+    browserName: "chrome",
+    "goog:chromeOptions": { args: ["--headless=new", "--disable-dev-shm-usage", "--disable-background-networking"] },
+  } } });
+  session = "/session/" + sessionId;
+  const js = (script, ...args) => request("/execute/sync", {
+    script: "const $ = s => document.querySelector(s); " + script, args,
+  });
+  const click = selector => js("$(arguments[0]).click()", selector);
+  const wait = condition => until(() => js("return " + condition), condition);
+  const search = term => js(`$('#searchInput').value = arguments[0];
+    $('#searchInput').dispatchEvent(new Event('input'))`, term);
+  const emulate = (width, height, mobile) => request("/goog/cdp/execute", {
+    cmd: "Emulation.setDeviceMetricsOverride", params: { width, height, mobile, deviceScaleFactor: 1 },
+  });
+  for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+    await emulate(width, height, mobile);
+    await request("/url", { url: base + "/?viewport=" + width });
+    await wait("document.querySelectorAll('.champion-card').length > 150");
+    assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
+    assert.equal(await js("return innerWidth"), width);
+    await click('[data-letter="C"]');
+    assert.equal(await js('return !!$(`[data-champion="Camille"]`) && !$(`[data-champion="Ahri"]`)'), true);
+    await search("kaisa");
+    await wait(`$(".champion-card")?.textContent.trim() === "Kai'Sa" && $(".skin-card")`);
+    await search("camille");
+    await wait(`$(".champion-card")?.textContent.trim() === "Camille"`);
+    await click(".champion-card");
+    await wait("$('#pageTitle').textContent === 'Camille'");
+    assert.equal(await js("return $('.favorite-button').getAttribute('aria-pressed')"), "true");
+    await click('[data-filter="wild-rift"]');
+    await click('[data-filter="special"]');
+    assert.equal(await js("return !!$('.badge-wr') && !!$('.badge-prestige')"), true);
+    await click('[data-filter="all"]');
+    await click(".skin-preview");
+    await wait("$('#lightbox').open && $('#lightboxImage').naturalWidth > 0");
+    if (!mobile) {
+      await js(`const box = $('#lightboxFigure').getBoundingClientRect();
+        $('#lightboxFigure').dispatchEvent(new WheelEvent('wheel', {deltaY:-460, clientX:box.left + box.width*.65, clientY:box.top + box.height*.5}));`);
+      await wait("$('#lightbox').dataset.desktopZoomed === 'true'");
+    }
+    await wait("$('#lightbox').dataset.hdState === 'ready'");
+    assert.equal(await js("return $('#lightbox').dataset.desktopZoomed"), String(!mobile));
+    if (!mobile) await js("$('#lightboxFigure').dispatchEvent(new MouseEvent('dblclick'))");
+    await wait("!$('#lightboxLore').disabled");
+    await click("#lightboxLore");
+    assert.equal(await js("return $('#loreText').textContent"), "Test lore");
+    await click(".lore-close");
+    assert.equal(await js(`const a = $('#lightboxImage').getBoundingClientRect();
+      const f = $('#lightboxFigure').getBoundingClientRect();
+      return Math.abs(a.x-f.x) < 1 && Math.abs(a.width-f.width) < 1 && a.bottom <= innerHeight &&
+        a.top >= $('.lightbox-toolbar').getBoundingClientRect().bottom && getComputedStyle($('#lightboxImage')).objectFit === 'contain'`), true);
+    if (mobile) {
+      const touch = (type, x) => request("/goog/cdp/execute", {
+        cmd: "Input.dispatchTouchEvent", params: { type, touchPoints: x ? [{ x, y: 380 }] : [] },
+      });
+      await touch("touchStart", 320);
+      await touch("touchMove", 190);
+      await touch("touchMove", 75);
+      await touch("touchEnd");
+    } else await click("#lightboxNext");
+    await wait("$('#lightboxTitle').textContent === 'Program Camille'");
+    await click("#lightboxClose");
+    await wait("!$('#lightbox').open");
+    await click("#backButton");
+    await wait("$('#hero').hidden && $('#searchInput').value === 'camille'");
+    await click('[data-view="favorites"]');
+    assert.equal(await js("return $('#cardGrid').childElementCount"), 1);
+    await click('[data-view="skins"]');
+    assert.equal(await js("return $('#cardGrid').childElementCount"), 36);
+    await click("#more");
+    assert.equal(await js("return $('#cardGrid').childElementCount"), 72);
+    assert.equal(await js("return document.documentElement.scrollWidth <= innerWidth"), true);
+    await request("/url", { url: base + "/?direct=" + width + "#champion=Akshan&skin=lor%3A%3Aakshan%3A%3Aoriginal%3A%3Alevel-2" });
+    await wait("$('#lightbox').open && $('#lightbox').dataset.skinId.endsWith('level-2')");
+    await click("#lightboxPrev");
+    await wait("$('#lightbox').dataset.skinId.endsWith('level-1') && $('#lightbox').dataset.hdState === 'ready'");
+    assert.ok((await js("return $('#lightboxImage').dataset.original")).length > 20);
+    await click("#lightboxClose");
+    await wait("!$('#lightbox').open");
+    assert.equal(await js("return location.hash"), "#champion=Akshan");
+    t.diagnostic(`Chrome ${width}×${height} passed`);
+  }
+});
