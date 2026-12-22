@@ -28,7 +28,7 @@ async function assets() {
   } catch { /* The bundled version also works without the version endpoint. */ }
   const suffix = "?v=" + encodeURIComponent(version);
   import("./lore.js" + suffix).then(() => {
-    if (dialog.open) dialog.dispatchEvent(new CustomEvent("artwork", { detail: visible[activeIndex].skin }));
+    if (dialog.open && visible[activeIndex]) dialog.dispatchEvent(new CustomEvent("artwork", { detail: visible[activeIndex].skin }));
   }).catch(error => console.warn("Lore unavailable", error));
   return import("./data-loader.js" + suffix);
 }
@@ -226,6 +226,7 @@ function render() {
     const noneSaved = view === "favorites" && !gallery.all.some(item => favorites.has(item.skin._id));
     empty.querySelector("h2").textContent = noneSaved ? "No favorites yet" : "No results";
     empty.querySelector("p").textContent = noneSaved ? "Tap the heart on a skin to save it here." : "Try another search or clear the filters.";
+    $("reset").dataset.explore = String(noneSaved);
     $("reset").textContent = noneSaved ? "Explore skins" : "Clear filters";
   }
 }
@@ -259,6 +260,7 @@ function syncFavorites() {
 function showPreview(index, push) {
   if (!visible[index]) return;
   const { skin } = visible[index];
+  cancelAnimationFrame(searchFrame);
   if (push) savePage();
   const url = new URL(location.href);
   const params = new URLSearchParams(url.hash.slice(1));
@@ -288,7 +290,7 @@ function hidePreview() {
 }
 
 function closePreview() {
-  if (history.state?.preview) return history.back();
+  if (history.state?.preview && history.length > 1) return history.back();
   const url = new URL(location.href);
   const params = new URLSearchParams(url.hash.slice(1));
   params.delete("skin");
@@ -330,11 +332,11 @@ function bindEvents() {
     go(url, Boolean(link.dataset.champion));
   });
   $("backButton").onclick = () => {
-    if (history.state?.fromGallery) history.back();
+    if (history.state?.fromGallery && history.length > 1) history.back();
     else go(location.pathname);
   };
   $("reset").onclick = () => {
-    if ($("reset").textContent === "Explore skins") return go("#view=skins");
+    if ($("reset").dataset.explore === "true") return go("#view=skins");
     input.value = "";
     filters = defaults();
     limit = BATCH;

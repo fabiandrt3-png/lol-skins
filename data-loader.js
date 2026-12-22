@@ -282,7 +282,7 @@ function mapCatalogSkin(item, verifiedImages) {
   const verified = verifiedImages[id] || null;
   const isManual = item.sourceKind === "manual";
   const isChroma = isChromaSkin(item);
-  const verifiedCandidates = unique([verified?.url, ...(verified?.fallbacks || [])]);
+  const verifiedCandidates = matchingSources(item, unique([verified?.url, ...(verified?.fallbacks || [])]));
   const sourceCandidates = item.sourceKind === "legacy"
     ? legacyImageCandidates(item.image)
     : unique([item.image, ...(item.fallbacks || [])]);
@@ -333,6 +333,20 @@ function mapCatalogSkin(item, verifiedImages) {
     iconCandidates: unique([item.icon]),
     image: imageCandidates[0] || item.image,
   };
+}
+
+// An automated resolution upgrade can select another release, an old
+// revision or a TFT asset. When the original is already a champion-specific
+// Wiki file, only accept the same Wiki stem (including its WR marker).
+// Shared legacy files such as "DRXSkin" still allow champion-specific upgrades.
+function matchingSources(item, candidates) {
+  if (item.sourceKind !== "legacy" || !candidates.length) return candidates;
+  const stem = source => wikiFilename(source)
+    .replace(/^\d+px-/i, "").replace(/(?:_HD)?\.(?:jpe?g|png|webp)$/i, "").toLowerCase();
+  const original = stem(item.image);
+  const owner = original.match(/^(.+)_[^_]+skin(?:_wr)?$/)?.[1];
+  if (!owner || wikiFileToken(owner).toLowerCase() !== wikiFileToken(item.champ).toLowerCase()) return candidates;
+  return candidates.filter(url => !isLeagueWikiSource(url) || stem(url) === original);
 }
 
 function buildStandardFullscreenCandidates(item, cardCandidates, explicitFullscreenCandidates) {

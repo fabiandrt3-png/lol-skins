@@ -178,4 +178,38 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     assert.equal(await js("return location.hash"), "#champion=Akshan");
     t.diagnostic(`Chrome ${width}×${height} passed`);
   }
+
+  // Capture a visual review of the public, unauthenticated gallery for this branch.
+  await request("/goog/cdp/execute", { cmd: "Emulation.setEmulatedMedia", params: {
+    features: [{ name: "prefers-color-scheme", value: "dark" }],
+  } });
+  const capture = async (label, selector) => {
+    await js(`for (const img of document.querySelectorAll(arguments[0])) {
+      if (img.getBoundingClientRect().top > innerHeight || !img.dataset.original) continue;
+      const url = new URL(img.dataset.original);
+      if (!['wiki.leagueoflegends.com','imgur.com','ddragon.leagueoflegends.com',
+        'raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(url.hostname)) continue;
+      img.loading = 'eager';
+      img.onerror = null;
+      img.setAttribute('src', url.href);
+    }`, selector);
+    for (let tries = 0; tries < 30; tries++) {
+      if (await js("return Array.from(document.images).every(i => i.getBoundingClientRect().top >= innerHeight || i.complete || !i.src)")) break;
+      await sleep(250);
+    }
+    await sleep(300);
+    const shot = await request("/goog/cdp/execute", {
+      cmd: "Page.captureScreenshot", params: { format: "jpeg", quality: 82 },
+    });
+    for (const part of shot.data.match(/.{1,4096}/g)) t.diagnostic("Review-" + label + " " + part);
+  };
+  await emulate(1280, 770, false);
+  await request("/url", { url: base + "/?preview" });
+  await wait("document.querySelectorAll('.champion-card').length > 150");
+  await capture("desktop", ".champion-card img");
+  await emulate(390, 844, true);
+  await capture("phone", ".champion-card img");
+  await click('[data-champion="Camille"]');
+  await wait("$('#pageTitle').textContent === 'Camille'");
+  await capture("detail", "#heroImage, .skin-preview img");
 });

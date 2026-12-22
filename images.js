@@ -36,6 +36,10 @@ export async function upgrade(img, skin, signal, status, onSwap) {
   for (const url of new Set(skin.highResImageCandidates || [])) {
     if (signal.aborted) return;
     if (!available(url)) continue;
+    if (img.complete && img.naturalWidth && img.src === url) {
+      status.dataset.hdState = "ready";
+      return;
+    }
     const candidate = new Image();
     candidate.decoding = "async";
     candidate.fetchPriority = "high";
