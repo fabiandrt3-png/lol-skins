@@ -1201,6 +1201,9 @@ const corrections = [
   "Zyra_SKTT1Skin_HD.jpg"
 ];
 const absent = new Set([
+  "Amumu_OriginalSkin_WR_HD.jpg",
+  "AurelionSol_MechaSkin_WR_HD.jpg",
+  "Corki_OriginalSkin_WR_HD.jpg",
   "Aatrox_IconoclastSkin_WR_HD.jpg",
   "Ahri_FoxfireSkin_WR_HD.jpg",
   "Akali_CalligraphiaSkin_WR_HD.jpg",
@@ -1411,7 +1414,7 @@ export function selectEdition(skin) {
   const base = root(primary);
   const compatible = url => {
     const file = filename(url);
-    if (!file) return true;
+    if (!file) return url !== "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jade_alistar/skins/skin49/images/jade_alistar_splash_uncentered_49.project_jade.jpg";
     if (base && root(file) !== base) return false;
     return !absent.has(file);
   };
