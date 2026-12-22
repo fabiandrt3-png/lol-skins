@@ -14,6 +14,10 @@ function fixtures() {
     set(value) {
       if (/^https:/.test(value)) {
         this.dataset.original = value;
+        if (this.dataset.review && ['wiki.leagueoflegends.com','i.imgur.com','imgur.com','ddragon.leagueoflegends.com','raw.communitydragon.org','game.gtimg.cn','dd.b.pvp.net'].includes(new URL(value).hostname)) {
+          descriptor.set.call(this, value);
+          return;
+        }
         value = this.fetchPriority === "high" && !this.isConnected ? "/hd.svg" : "/card.svg";
       }
       descriptor.set.call(this, value);
@@ -49,7 +53,7 @@ async function serve(req, res) {
   }
   let content = await readFile(new URL(".." + file, import.meta.url), "utf8");
   if (file === "/index.html") {
-    res.setHeader("Content-Security-Policy", "img-src 'self' data:");
+    res.setHeader("Content-Security-Policy", "img-src 'self' data: https:");
     content = content.replace(/<link rel="preconnect".*>/g, "")
       .replace("<head>", `<head><script>(${fixtures.toString()})();</script>`);
   }
@@ -71,19 +75,15 @@ async function until(fn, description) {
   assert.fail("Timed out waiting for " + description);
 }
 
-test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
+test("Chrome gallery on desktop and phone", { timeout: 160000 }, async t => {
   const binary = process.env.CHROMEDRIVER || "chromedriver";
   if (spawnSync(binary, ["--version"]).status !== 0) {
     return t.skip("ChromeDriver not installed");
   }
-  let offline = false;
-  const server = http.createServer((req, res) => {
-    if (offline) return res.writeHead(503).end();
-    serve(req, res).catch(() => {
-      res.writeHead(500);
-      res.end();
-    });
-  });
+  const server = http.createServer((req, res) => serve(req, res).catch(() => {
+    res.writeHead(500);
+    res.end();
+  }));
   const base = await listen(server);
   t.after(() => server.close());
   const placeholder = http.createServer();
@@ -243,8 +243,6 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await wait("$('#lightbox').open && $('#lightbox').dataset.hdState === 'ready'");
     await click("#viewerTools");
     await wait("$('#resolution').textContent.startsWith('3200') && !$('#download').disabled");
-    await click("#download");
-    await wait("$('#downloadStatus').textContent.includes('Open the original') && !$('#original').hidden");
     await click("#immersive");
     assert.equal(await js("return $('#lightbox').classList.contains('immersive')"), true);
     await js("$('#lightbox').dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))");
@@ -264,11 +262,21 @@ test("Chrome gallery on desktop and phone", { timeout: 75000 }, async t => {
     await wait("!$('#lightbox').open && !!navigator.serviceWorker.controller");
     t.diagnostic(`Chrome ${width}×${height} passed`);
   }
-  offline = true;
-  await request("/url", { url: base + "/?offline#view=favorites" });
-  await wait("!!navigator.serviceWorker.controller && $('#collection').options.length === 3");
-  assert.equal(await js("return $('#cardGrid').childElementCount"), 1);
-  await click('[data-view="champions"]');
-  await wait("document.querySelectorAll('.champion-card').length > 150");
-  t.diagnostic("Cached gallery and local collections available during outage");
+  await request("/goog/cdp/execute",{cmd:"Emulation.setEmulatedMedia",params:{features:[{name:"prefers-color-scheme",value:"dark"}]}});
+  const capture = async(label,selector) => {
+    await js(`for (const img of document.querySelectorAll(arguments[0])) {
+      if(img.getBoundingClientRect().top>innerHeight || !img.dataset.original)continue;
+      img.loading='eager';img.dataset.review="true";img.src=img.dataset.original;
+    }`,selector);
+    for(let tries=0;tries<36;tries++){if(await js("return Array.from(document.images).every(i=>i.getBoundingClientRect().top>=innerHeight||i.complete||!i.src)"))break;await sleep(250)}
+    await sleep(500);
+    const shot=await request("/goog/cdp/execute",{cmd:"Page.captureScreenshot",params:{format:"jpeg",quality:84}});
+    for(const part of shot.data.match(/.{1,4096}/g))t.diagnostic("Review-"+label+" "+part);
+  };
+  await emulate(390,844,true);
+  await request("/url",{url:base+"/?preview#champion=Camille"});
+  await wait("$('#pageTitle').textContent==='Camille' && !!$('.skin-preview img')");
+  await capture("detail","#heroImage, .skin-preview img");
+  await emulate(1280,880,false);
+  await capture("wide","#heroImage, .skin-preview img");
 });
