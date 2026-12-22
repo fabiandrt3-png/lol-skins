@@ -30,6 +30,33 @@ export function preview(img, urls, priority = "auto") {
   next();
 }
 
+// Keep only the next likely image. Never warm up data in a hidden tab or
+// on a constrained connection. The cache is disposable, not persistent.
+let warm;
+let warmTimer;
+export function stopWarming() {
+  clearTimeout(warmTimer);
+  if (warm) warm.removeAttribute("src");
+  warm = null;
+}
+
+export function warmNext(skin, signal) {
+  stopWarming();
+  const url = skin?.highResImageCandidates?.find(available);
+  if (!url || signal.aborted || skin.imageCandidates.includes(url) && url === skin.image) return;
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g|3g/.test(connection?.effectiveType) ||
+      connection?.type === "cellular" || navigator.deviceMemory < 4 ||
+      (!connection && matchMedia("(pointer: coarse)").matches)) return;
+  warmTimer = setTimeout(() => {
+    if (signal.aborted || document.hidden) return;
+    warm = new Image();
+    warm.decoding = "async";
+    warm.fetchPriority = "low";
+    warm.src = url;
+  }, 850);
+}
+
 // Decode off screen. Only a still-current request may replace the active frame.
 // Reusing the decoded element avoids another network request or an empty frame.
 export async function upgrade(img, skin, signal, status, onSwap) {
@@ -40,13 +67,14 @@ export async function upgrade(img, skin, signal, status, onSwap) {
       status.dataset.hdState = "ready";
       return;
     }
-    const candidate = new Image();
+    const candidate = warm?.src === url ? warm : new Image();
+    if (candidate === warm) warm = null;
     candidate.decoding = "async";
     candidate.fetchPriority = "high";
     const cancel = () => candidate.removeAttribute("src");
     signal.addEventListener("abort", cancel, { once: true });
     try {
-      candidate.src = url;
+      if (candidate.src !== url) candidate.src = url;
       await candidate.decode();
     } catch {
       if (signal.aborted) return;

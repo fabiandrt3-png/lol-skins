@@ -1,3 +1,4 @@
+import { stopWarming, warmNext } from "./images.js?v=20261222-5";
 // One gesture controller for the carousel. The browser handles native pinch zoom.
 // Desktop zoom uses the actual contained bitmap, not the surrounding letterbox.
 export function limits(width, height, naturalWidth, naturalHeight, scale) {
@@ -21,7 +22,28 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
   const nativeZoom = () => (window.visualViewport?.scale || 1) > 1.01;
   const loreOpen = () => dialog.classList.contains("is-lore-open");
   let image = $("lightboxImage");
-  let active;
+  let active, lastIndex = -1;
+  let panFrame = 0;
+  function immerse(enabled) {
+    dialog.classList.toggle("immersive", enabled);
+    if (enabled) {
+      figure.tabIndex = -1;
+      figure.focus({ preventScroll: true });
+    } else if (dialog.open) $("lightboxClose").focus({ preventScroll: true });
+    applyZoom();
+  }
+  function bitmapReady() {
+    dialog.dispatchEvent(new Event("bitmap"));
+  }
+  figure.addEventListener("load", event => {
+    if (event.target !== image) return;
+    bitmapReady();
+  }, true);
+  figure.addEventListener("click", event => {
+    if (dialog.classList.contains("immersive") && !timer && !nativeZoom() &&
+        scale === 1 && event.detail < 2 && !suppressClick) immerse(false);
+  });
+  let suppressClick = false;
   let length = 0;
   let request;
   let gesture;
@@ -32,6 +54,8 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
   function cancelSlide() {
     clearTimeout(timer);
     timer = null;
+    cancelAnimationFrame(panFrame);
+    panFrame = 0;
     gesture = null;
     track.style.transition = "none";
     track.style.transform = "";
@@ -74,14 +98,19 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     $("message").hidden = true;
     const item = items[index];
     const { skin } = item;
-    active = skin;
     length = items.length;
+    const direction = lastIndex >= 0 && (index - lastIndex + length) % length === length - 1 ? -1 : 1;
+    active = skin;
+    lastIndex = index;
     dialog.dataset.skinId = skin._id;
     dialog.dataset.hdState = "loading";
     $("lightboxTitle").textContent = skin.skin.replace(/\s*\(Wild Rift\)$/i, "");
     $("lightboxPosition").textContent = `${index + 1} / ${length}   ·   ${item.platforms.join(" + ")}`;
     for (const id of ["lightboxPrev", "lightboxNext"]) $(id).disabled = length < 2;
+    image.removeAttribute("src");
     image.alt = skin.skin;
+    const background = skin.imageCandidates.find(url => /^https:\/\//.test(url));
+    dialog.style.setProperty("--ambient", background ? "url(" + JSON.stringify(background) + ")" : "none");
     preview(image, skin.imageCandidates, "high");
     if (length > 1) {
       preview($("previous"), items[(index + length - 1) % length].skin.imageCandidates, "low");
@@ -89,9 +118,14 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     }
     if (!dialog.open) dialog.showModal();
     dialog.dispatchEvent(new CustomEvent("artwork", { detail: skin }));
-    upgrade(image, skin, request.signal, dialog, decoded => {
+    const { signal } = request;
+    upgrade(image, skin, signal, dialog, decoded => {
       image = decoded;
       applyZoom();
+    }).then(() => {
+      if (signal.aborted) return;
+      bitmapReady();
+      if (length > 1) warmNext(items[(index + direction + length) % length].skin, signal);
     });
   }
 
@@ -101,6 +135,10 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     cancelSlide();
     resetZoom();
     active = null;
+    lastIndex = -1;
+    dialog.classList.remove("immersive");
+    dialog.style.removeProperty("--ambient");
+    stopWarming();
     dialog.dispatchEvent(new CustomEvent("artwork", { detail: null }));
     dialog.close();
     for (const img of track.querySelectorAll("img")) {
@@ -131,10 +169,15 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     event.preventDefault();
     if (loreOpen()) $("lightboxLore").click();
     else if (scale > 1) resetZoom();
+    else if (dialog.classList.contains("immersive")) immerse(false);
     else onClose();
   });
   dialog.addEventListener("keydown", event => {
     if (event.altKey || event.metaKey || event.ctrlKey || loreOpen()) return;
+    if (event.key.toLowerCase() === "f" && !event.repeat) {
+      event.preventDefault();
+      immerse(!dialog.classList.contains("immersive"));
+    }
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       move(event.key === "ArrowLeft" ? -1 : 1);
@@ -164,6 +207,7 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
   }
 
   figure.addEventListener("pointerdown", event => {
+    suppressClick = !event.isPrimary;
     if (!event.isPrimary) return cancelSlide();
     if (event.button !== 0 || nativeZoom() || timer || loreOpen()) return;
     if (length < 2 && scale === 1) return;
@@ -175,10 +219,11 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     if (!gesture || event.pointerId !== gesture.id) return;
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 5) suppressClick = true;
     if (scale > 1) {
       x = gesture.x + dx;
       y = gesture.y + dy;
-      applyZoom();
+      if (!panFrame) panFrame = requestAnimationFrame(() => { panFrame = 0; applyZoom(); });
       return;
     }
     if (!gesture.horizontal) {
@@ -193,7 +238,10 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
     if (gesture?.id !== event.pointerId) return;
     const drag = gesture;
     gesture = null;
-    if (!drag.horizontal || scale > 1 || nativeZoom()) return cancelSlide();
+    if (!drag.horizontal || scale > 1 || nativeZoom()) {
+      if (panFrame) applyZoom();
+      return cancelSlide();
+    }
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
     const fast = Math.abs(dx) / Math.max(1, performance.now() - drag.start) >= 0.45;
@@ -219,5 +267,5 @@ export function createViewer({ preview, upgrade, onSlide, onClose, onFavorite, o
   };
   window.visualViewport?.addEventListener("resize", resize);
   window.addEventListener("resize", resize);
-  return { render, close };
+  return { render, close, immerse };
 }

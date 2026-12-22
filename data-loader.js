@@ -5,6 +5,8 @@ const LOR_SKINS_SOURCE = "data/lor-skins.json";
 const APP_ASSET_VERSION = new URL(import.meta.url).searchParams.get("v");
 const { organizeSkins, metadataKey, normalizeName } = await import(APP_ASSET_VERSION
   ? `./catalog-order.js?v=${encodeURIComponent(APP_ASSET_VERSION)}` : "./catalog-order.js");
+const { selectEdition, resolveAliases } = await import(APP_ASSET_VERSION
+  ? `./editions.js?v=${encodeURIComponent(APP_ASSET_VERSION)}` : "./editions.js");
 const CARD_PREVIEW_WIDTH = 2560;
 
 let skinDataPromise;
@@ -38,7 +40,8 @@ export function loadSkinData() {
         }
         return mapCatalogSkin(item, verifiedMap);
       });
-      return organizeSkins(mapped, orderMetadata);
+      resolveAliases(mapped, orderMetadata, metadataKey);
+      return organizeSkins(mapped, orderMetadata).map(selectEdition);
     }).catch((error) => {
       skinDataPromise = undefined;
       throw error;
@@ -324,6 +327,7 @@ function mapCatalogSkin(item, verifiedImages) {
     ...(item.lorLevelNumber ? { lorLevelNumber: item.lorLevelNumber } : {}),
     ...(item.lorCardCode ? { lorCardCode: item.lorCardCode } : {}),
     _id: id,
+    ...(isManual ? { _manual: true } : {}),
     _duplicateIds: item._duplicateIds || [],
     _orderAfterSkin: item._manualAfterSkin || item._orderAfterSkin || null,
     _legacyImage: item.image,
